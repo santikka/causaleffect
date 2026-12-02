@@ -2,9 +2,9 @@
 ^README.md$
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^graphs$
-^graphs/.*$
 ^doc$
 ^Meta$
 ^causaleffect\.Rproj$
 ^\.github$
+^codemeta\.json$
+^codecov\.yml$

@@ -1,45 +1,55 @@
+#' The RC algorithm for recovering from selection bias
+#'
+#' Recursive implementation of the RC algorithm of Bareinboim and Tian (2015),
+#' which tries to recover the c-factor of `D` from the distribution `P` of the
+#' selected subpopulation in the graph `G` that contains a single
+#' selection variable (a vertex with `description = "S"`). Returns a list
+#' with the resulting probability object `P` and the derivation tree `tree`;
+#' `tree$call$id` is `FALSE` when the c-factor cannot be recovered. Called by
+#' [recover()] for each c-component.
+#'
+#' @noRd
 rc <- function(D, P, G, topo, tree) {
-  v.s <- igraph::vertex_attr(G, "name")
-  s <- v.s[which(igraph::vertex_attr(G)$description == "S")]
-  G.causal <- igraph::induced_subgraph(G, v.s[!(v.s %in% s)])
-  v <- igraph::vertex_attr(G.causal, "name")
-  v <- v %ts% topo
-  G.obs <- observed.graph(G.causal)
-  G.s.obs <- observed.graph(G)
-  anc.d.obs <- ancestors(D, G.obs, topo)
-  anc.d <- ancestors(D, G.s.obs, topo)
-  tree$call <- list(y = D, x = setdiff(v, D), P = activate.selection.variable(P, s), G = G, line = "", v = v.s, alg = "RC", id = FALSE)
-
+  v_s <- graph_nodes(G)
+  s <- selection_variables(G)
+  G_causal <- causal_subgraph(G, v_s[!(v_s %in% s)])
+  v <- graph_nodes(G_causal) %ts% topo
+  G_obs <- observed_graph(G_causal)
+  G_s_obs <- observed_graph(G)
+  anc_d_obs <- ancestors(D, G_obs, topo)
+  anc_d <- ancestors(D, G_s_obs, topo)
+  tree$call <- list(y = D, x = setdiff(v, D), P = activate_selection_variable(P, s), G = G, line = "", v = v_s, alg = "RC", id = FALSE)
+  
   # line 1
-  anc.s <- ancestors(s, G.s.obs, topo)
-  anc.union <- union(anc.s, anc.d) %ts% topo
-  if (length(setdiff(v.s, anc.union)) != 0) {
+  anc_s <- ancestors(s, G_s_obs, topo)
+  anc_union <- union(anc_s, anc_d) %ts% topo
+  if (length(setdiff(v_s, anc_union)) != 0) {
     if (P$product | P$fraction) {
-      P$sumset <- setdiff(v.s, anc.union) %ts% topo
+      P$sumset <- union(P$sumset, setdiff(v_s, anc_union)) %ts% topo
     } else {
-      P$var <- anc.union
+      P$var <- anc_union
     }
-    nxt <- rc(D, P, igraph::induced_subgraph(G, anc.union), topo, list())
+    nxt <- rc(D, P, causal_subgraph(G, anc_union), topo, list())
     tree$call$line <- 2
     tree$call$id <- nxt$tree$call$id
-    tree$call$anc.d <- anc.d
-    tree$call$and.s <- anc.s
+    tree$call$anc.d <- anc_d
+    tree$call$an.s <- anc_s
     tree$branch[[1]] <- nxt$tree
     return(list(P = nxt$P, tree = tree))
   }
-
+  
   # line 2
-  cc <- c_components(G.causal, topo)
+  cc <- c_components(G_causal, topo)
   cg <- length(cc)
-  c.set <- c()
-  c.ind <- c()
-  for (i in 1:cg) {
-    if (length(intersect(anc.s, cc[[i]])) == 0) {
-      c.set <- union(c.set, cc[[i]]) %ts% topo
-      c.ind <- c(c.ind, i)
+  c_set <- c()
+  c_ind <- c()
+  for (i in seq_len(cg)) {
+    if (length(intersect(anc_s, cc[[i]])) == 0) {
+      c_set <- union(c_set, cc[[i]]) %ts% topo
+      c_ind <- c(c_ind, i)
       # line 4
       if (all(D %in% cc[[i]])) {
-        nxt <- identify(D, cc[[i]], compute.c.factor(cc[[i]], v, P, topo), G, topo, list())
+        nxt <- identify(D, cc[[i]], compute_c_factor(cc[[i]], v, P, topo), G, topo, list())
         tree$call$line <- 5
         tree$call$id <- nxt$tree$call$id
         tree$call$c.i <- cc[[i]]
@@ -47,35 +57,35 @@ rc <- function(D, P, G, topo, tree) {
         return(list(P = nxt$P, tree = tree))
       }
     }
-  } 
-
+  }
+  
   # line 3
-  if (length(c.set) == 0) {
+  if (length(c_set) == 0) {
     tree$call$line <- 4
     tree$call$id <- FALSE
     tree$root <- P
     return(list(P = P, tree = tree))
   }
-
+  
   # line 5
-  c.len <- length(c.ind)
-  product.list <- vector(mode = "list", length = c.len)
+  c_len <- length(c_ind)
+  product_list <- vector(mode = "list", length = c_len)
   ind <- 1
-  for (i in c.ind) {
-    product.list[[ind]] <- compute.c.factor(cc[[i]], v, P, topo)
+  for (i in c_ind) {
+    product_list[[ind]] <- compute_c_factor(cc[[i]], v, P, topo)
     ind <- ind + 1
   }
-  P.new <- probability(fraction = TRUE)
-  P.new$num <- P
-  if (c.len > 1) {
-    P.new$den <- probability(product = TRUE, children = product.list)
+  P_new <- probability(fraction = TRUE)
+  P_new$num <- P
+  if (c_len > 1) {
+    P_new$den <- probability(product = TRUE, children = product_list)
   } else {
-    P.new$den <- product.list[[1]]
+    P_new$den <- product_list[[1]]
   }
-  nxt <- rc(D, P.new, igraph::induced_subgraph(G, setdiff(v.s, c.set)), topo, list())
+  nxt <- rc(D, P_new, causal_subgraph(G, setdiff(v_s, c_set)), topo, list())
   tree$call$line <- 6
   tree$call$id <- nxt$tree$call$id
-  tree$call$c.set <- c.set
+  tree$call$c.set <- c_set
   tree$branch[[1]] <- nxt$tree
   return(list(P = nxt$P, tree = tree))
 }

@@ -1,0 +1,9 @@
+% a cycle
+\begin{tikzpicture}[dag]
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Y$] (Y) at (2.52, 0.00) {};
+  \node[obs, label=above:$Z$] (Z) at (1.25, 1.15) {};
+  \draw[-] (Z) -- (Y);
+  \draw[-] (X) -- (Z);
+  \draw[-] (Y) -- (X);
+\end{tikzpicture}

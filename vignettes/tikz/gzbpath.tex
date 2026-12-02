@@ -1,0 +1,16 @@
+% bidirected path H from X to Y through Z_1, ..., Z_k
+\begin{tikzpicture}[dag]
+  \node[obs, label=left:$X$] (X) at (0.00, 0.75) {};
+  \node[obs, label=right:$Y$] (Y) at (6.17, 0.75) {};
+  \node[obs, label=below:$Z_1$] (Z1) at (1.50, 1.50) {};
+  \node[obs, label=above:$Z_k$] (Zk) at (4.57, 0.00) {};
+  % vertical ellipsis standing for the nodes Z_2, ..., Z_{k-1}
+  \coordinate (top) at (3.12, 1.24);
+  \coordinate (bottom) at (3.12, 0.25);
+  \foreach \y in {1.07, 0.76, 0.44}
+    \fill (3.12, \y) circle[radius=0.7pt];
+  \draw[<->, dashed] (Z1) to[bend right=55, looseness=1.09] (X);
+  \draw[<->, dashed] (Z1) to[bend left=53] (top);
+  \draw[<->, dashed] (Zk) to[bend left=53] (bottom);
+  \draw[<->, dashed] (Y) to[bend left=53] (Zk);
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+% graph with four bidirected edges (graphs G and F, causaleffect vignette)
+\begin{tikzpicture}[dag]
+  \node[obs, label=above:$X$] (X) at (0.78, 1.73) {};
+  \node[obs, label=below right:$Y$] (Y) at (3.38, 0.00) {};
+  \node[obs, label=below left:$Z_1$] (Z1) at (0.00, 0.00) {};
+  \node[obs, label=below:$Z_2$] (Z2) at (2.02, 1.15) {};
+  \draw[->] (Z1) -- (X);
+  \draw[->] (X) -- (Z2);
+  \draw[->] (Z2) -- (Y);
+  \draw[<->, dashed] (Z1) to[bend left=53] (X);
+  \draw[<->, dashed] (Y) to[bend left=53] (Z1);
+  \draw[<->, dashed] (Z2) to[bend left=18, looseness=0.87] (Z1);
+  \draw[<->, dashed] (X) to[bend left=49] (Y);
+\end{tikzpicture}

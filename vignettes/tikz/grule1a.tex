@@ -1,0 +1,11 @@
+% graph with additional conditional independences
+\begin{tikzpicture}[dag]
+  \node[obs, label=below:$W$] (W) at (1.75, 0.00) {};
+  \node[obs, label=above:$X$] (X) at (1.75, 1.75) {};
+  \node[obs, label=right:$Y$] (Y) at (3.57, 0.83) {};
+  \node[obs, label=left:$Z$] (Z) at (0.00, 0.83) {};
+  \draw[->] (Z) -- (W);
+  \draw[->] (W) -- (Y);
+  \draw[->] (Z) -- (X);
+  \draw[->] (X) -- (Y);
+\end{tikzpicture}

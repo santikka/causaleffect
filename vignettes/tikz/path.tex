@@ -1,0 +1,10 @@
+% a path
+\begin{tikzpicture}[dag]
+  \node[obs, label=right:$W$] (W) at (3.42, 1.38) {};
+  \node[obs, label=left:$X$] (X) at (0.00, 0.40) {};
+  \node[obs, label=right:$Y$] (Y) at (2.52, 0.00) {};
+  \node[obs, label=above:$Z$] (Z) at (1.25, 1.10) {};
+  \draw[-] (Z) -- (Y);
+  \draw[-] (X) -- (Z);
+  \draw[-] (W) -- (Y);
+\end{tikzpicture}

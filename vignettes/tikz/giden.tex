@@ -1,0 +1,9 @@
+% graph where simplification fails
+\begin{tikzpicture}[dag]
+  \node[obs, label=below left:$X$] (X) at (0.35, 0.00) {};
+  \node[obs, label=below right:$Y$] (Y) at (2.33, 0.00) {};
+  \node[obs, label=above left:$Z$] (Z) at (0.00, 1.50) {};
+  \draw[->] (Z) -- (X);
+  \draw[->] (Z) -- (Y);
+  \draw[->] (X) -- (Y);
+\end{tikzpicture}

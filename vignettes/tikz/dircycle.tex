@@ -1,0 +1,11 @@
+% a directed cycle
+\begin{tikzpicture}[dag]
+  \node[obs, label=above:$W$] (W) at (0.33, 1.93) {};
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Y$] (Y) at (2.85, 0.20) {};
+  \node[obs, label=above:$Z$] (Z) at (2.00, 1.60) {};
+  \draw[->] (X) -- (Y);
+  \draw[->] (Y) -- (Z);
+  \draw[->] (Z) -- (W);
+  \draw[->] (W) -- (X);
+\end{tikzpicture}

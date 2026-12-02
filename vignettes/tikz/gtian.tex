@@ -1,0 +1,18 @@
+% graph where an identifiable effect has a complex expression (both vignettes)
+\begin{tikzpicture}[dag]
+  \node[obs, label=above left:$X$] (X) at (0.00, 2.02) {};
+  \node[obs, label=below:$Y$] (Y) at (0.95, 0.00) {};
+  \node[obs, label=below left:$Z_1$] (Z1) at (0.45, 1.07) {};
+  \node[obs, label=above right:$Z_2$] (Z2) at (3.65, 2.02) {};
+  \node[obs, label=below right:$Z_3$] (Z3) at (1.90, 0.78) {};
+  \draw[->] (X) -- (Z1);
+  \draw[->] (Z1) -- (Y);
+  \draw[->] (Z3) -- (Y);
+  \draw[->] (Z2) -- (Z3);
+  \draw[->] (Z2) -- (Z1);
+  \draw[->] (Z2) -- (X);
+  \draw[<->, dashed] (X) to[bend left=41] (Z2);
+  \draw[<->, dashed] (Z2) to[bend left=63, looseness=1.17] (Y);
+  \draw[<->, dashed] (Y) .. controls (-0.25, -0.28) and (-0.88, 1.06) .. (X);
+  \draw[<->, dashed] (Z3) .. controls (2.20, 1.76) and (1.28, 2.84) .. (X);
+\end{tikzpicture}

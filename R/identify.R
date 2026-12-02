@@ -1,17 +1,37 @@
+#' The Identify algorithm of Tian and Pearl
+#'
+#' Recursive implementation of the Identify(C, T, Q) procedure of Tian and
+#' Pearl (2002) as used by the transportability and selection bias recovery
+#' algorithms: tries to compute the c-factor of `C` from the c-factor `Q` of
+#' `T`, where `C` is a subset of `T`, in the graph `G`. Returns a
+#' list with the resulting probability object `P` and the derivation tree
+#' `tree`; `tree$call$id` is `FALSE` when the c-factor is not identifiable.
+#'
+#' @noRd
 identify <- function(C, T, Q, G, topo, tree) {
-  v <- igraph::vertex_attr(G, "name")
-  s <- v[which(igraph::vertex_attr(G)$description == "S")]
-  v <- v %ts% topo
-  G.obs <- observed.graph(G)
-  G.T <- igraph::induced_subgraph(G, T)
-  G.T.obs <- observed.graph(G.T)
-  tree$call <- list(y = C, x = setdiff(v, C), C = C, T = T, P = activate.selection.variable(Q, s), G = G.T, line = "", v = v, alg = "Identify", id = FALSE)
-  anc.c <- ancestors(C, G.T.obs, topo)
-  A <- intersect(anc.c, T)
+  v <- graph_nodes(G) %ts% topo
+  s <- selection_variables(G)
+  G_obs <- observed_graph(G)
+  G_T <- causal_subgraph(G, T)
+  G_T_obs <- observed_graph(G_T)
+  tree$call <- list(
+    y = C, 
+    x = setdiff(v, C), 
+    C = C, 
+    T = T, 
+    P = activate_selection_variable(Q, s), 
+    G = G_T, 
+    line = "", 
+    v = v, 
+    alg = "Identify", 
+    id = FALSE
+  )
+  anc_c <- ancestors(C, G_T_obs, topo)
+  A <- intersect(anc_c, T)
   tree$call$A <- A
-
+  
   # i)
-  if (identical(A, C)) {
+  if (setequal(A, C)) {
     if (Q$product | Q$fraction) {
       Q$sumset <- union(setdiff(T, C), Q$sumset) %ts% topo
     } else {
@@ -19,37 +39,38 @@ identify <- function(C, T, Q, G, topo, tree) {
     }
     tree$call$line <- 9
     tree$call$id <- TRUE
-    tree$call$anc.c <- anc.c
+    tree$call$anc.c <- anc_c
     tree$root <- Q
     return(list(P = Q, tree = tree))
   }
-
+  
   # ii)
-  if (identical(A, T)) {
+  if (setequal(A, T)) {
     tree$call$line <- 10
     tree$call$id <- FALSE
     return(list(P = Q, tree = tree))
   }
-
+  
   # iii)
   if (all(C %in% A) && all(A %in% T)) {
-    G.A <- igraph::induced_subgraph(G, A)
-    cc <- c_components(G.A, topo)
-    T.prime <- Find(function(x) all(C %in% x), cc)
-    T.one <- intersect(T.prime, A)
-    Q.A <- Q
-    if (Q.A$product | Q.A$fraction) {
-      Q.A$sumset <- union(setdiff(T, A), Q.A$sumset) %ts% topo
+    G_A <- causal_subgraph(G, A)
+    cc <- c_components(G_A, topo)
+    T_prime <- Find(function(x) all(C %in% x), cc)
+    T_one <- intersect(T_prime, A)
+    Q_A <- Q
+    if (Q_A$product | Q_A$fraction) {
+      Q_A$sumset <- union(setdiff(T, A), Q_A$sumset) %ts% topo
     } else {
-      Q.A$var <- A
+      Q_A$var <- A
     }
-    Q.T.one <- compute.c.factor(T.one, A, Q.A, topo)
-    nxt <- identify(C, T.one, Q.T.one, G, topo, list())
+    Q_T_one <- compute_c_factor(T_one, A, Q_A, topo)
+    nxt <- identify(C, T_one, Q_T_one, G, topo, list())
     tree$call$line <- 11
     tree$call$id <- nxt$tree$call$id
-    tree$call$T.prime <- T.prime
-    tree$call$T.one <- T.one
+    tree$call$T.prime <- T_prime
+    tree$call$T.one <- T_one
     tree$branch[[1]] <- nxt$tree
     return(list(P = nxt$P, tree = tree))
   }
+  stop("Identify() requires 'C' to be a subset of 'T'.", call. = FALSE)
 }

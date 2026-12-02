@@ -1,0 +1,6 @@
+% subgraph G[S'] of the graph in g1.tex
+\begin{tikzpicture}[dag]
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Y$] (Y) at (2.52, 2.45) {};
+  \draw[<->, dashed] (X) to[bend left=59, looseness=1.13] (Y);
+\end{tikzpicture}

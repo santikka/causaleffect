@@ -1,0 +1,6 @@
+% notation 2 for bidirected edges: dashed arc without arrow heads
+\begin{tikzpicture}[dag]
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Y$] (Y) at (2.55, 0.00) {};
+  \draw[-, dashed] (X) to[bend left=53] (Y);
+\end{tikzpicture}

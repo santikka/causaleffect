@@ -1,0 +1,36 @@
+% LaTeX preamble for causaleffect.Rmd (included via `includes: in_header`).
+% Kept in a separate file so that pandoc does not expand the macros itself.
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{accents}
+\usepackage[cal=euler,
+calscaled=1.0,
+bb=ams,
+frak=mma,
+frakscaled=.97,
+scr=rsfs]{mathalfa}
+\usepackage[plain]{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\input{tikz/dag-styles}
+
+% JSS markup used in the titles of causaleffect.bib
+\newcommand{\proglang}[1]{\textsf{#1}}
+\newcommand{\pkg}[1]{{\normalfont\fontseries{b}\selectfont #1}}
+
+\newcommand\thickbar[1]{\accentset{\rule{.4em}{.8pt}}{#1}}
+\newcommand\widebar[1]{\accentset{\rule{.8em}{.8pt}}{#1}}
+\newcommand\thickubar[1]{\underaccent{\rule{.45em}{.8pt}}{#1}}
+\newcommand{\indep}{\,\rotatebox[origin=c]{90}{$\models$}\,}
+\newcommand{\+}[1]{\ensuremath{\mathbf{#1}}}
+
+\newcommand*\Let[2]{\State #1 $\gets$ #2}
+\algnewcommand\algorithmicinput{\textbf{INPUT:}}
+\algnewcommand\INPUT{\item[\algorithmicinput]}
+\algnewcommand\algorithmicoutput{\textbf{OUTPUT:}}
+\algnewcommand\OUTPUT{\item[\algorithmicoutput]}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}

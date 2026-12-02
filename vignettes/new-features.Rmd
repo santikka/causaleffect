@@ -1,0 +1,411 @@
+---
+title: "New features in causaleffect 1.4.0"
+author: "Santtu Tikka"
+abstract: |
+  Version 1.4.0 of the R package causaleffect accepts causal diagrams as
+  character strings in the syntax of the dosearch package and as caugi graphs,
+  in addition to igraph graphs, and it no longer depends on either graph
+  package: the graph computations use caugi if it is installed, otherwise
+  igraph, and otherwise base R. The expressions of the identification
+  algorithms are now derived as described by Lodato, Hiranandani and Iyer in
+  "On the trajectories of the ID algorithm", and simplification uses their
+  summation simplifier, "A fast and sound algorithm to simplify summations in
+  interventional queries expressions", by default. This vignette describes
+  these changes and the resulting gains in speed.
+
+  *Keywords:* causal inference, identifiability, do-calculus, graphs, R
+output:
+  pdf_document:
+    number_sections: true
+    citation_package: natbib
+fontsize: 11pt
+geometry: margin=1in
+bibliography: new-features.bib
+biblio-style: plainnat
+natbiboptions: round
+vignette: >
+  %\VignetteIndexEntry{New features in causaleffect 1.4.0}
+  %\VignetteAuthor{Santtu Tikka}
+  %\VignetteKeyword{R}
+  %\VignetteKeyword{package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "#>", collapse = TRUE)
+has_caugi <- requireNamespace("caugi", quietly = TRUE)
+has_igraph <- requireNamespace("igraph", quietly = TRUE)
+```
+
+# Introduction {#sec:intro}
+
+The R package causaleffect implements the ID and IDC algorithms of
+@shpitser06 and @shpitser06cond for identifying causal effects, the
+transportability algorithm of @bareinboim14, the selection bias recovery
+algorithm of @bareinboim15 and several related algorithms
+[@tikka17; @tikka18]. Version 1.4.0 changes how graphs are given to the
+package and how they are processed, and it changes the form of the
+expressions that the identification algorithms return:
+
+* Causal diagrams and selection diagrams can be given as character strings
+  in the syntax of the dosearch package [@dosearch] or as caugi graphs
+  [@caugi], in addition to the igraph graphs [@igraph] of earlier versions
+  (Section \ref{sec:graphs}).
+* Neither caugi nor igraph is required. The graph computations use caugi if
+  it is installed, otherwise igraph, and otherwise base R, and the results
+  are the same in every case (Section \ref{sec:backends}).
+* The expressions of the identification algorithms follow the analysis of
+  @lodato26b: the factors of a c-component have minimal conditioning sets,
+  and a topological order is chosen that avoids quotients when possible
+  (Section \ref{sec:trajectories}).
+* Simplification uses the summation simplifier of @lodato26a by default
+  (Section \ref{sec:simplification}).
+* The identification, simplification and transportability algorithms are
+  considerably faster (Section \ref{sec:performance}).
+
+The functions have new names in snake case, such as `causal_effect()` for
+`causal.effect()`, and the earlier names remain available as aliases. The
+NEWS file of the package lists all the changes, including a number of bug
+fixes.
+
+```{r library, message = FALSE}
+library(causaleffect)
+```
+
+# Specifying graphs {#sec:graphs}
+
+## Character strings
+
+A graph can be given as a character string in the syntax of the dosearch
+package. Each line, or each part separated by a semicolon, is a directed
+edge `X -> Y` or a bidirected edge `X <-> Y`, which stands for an
+unobserved confounder of `X` and `Y`. A bidirected edge can also be
+written as `X -- Y`, as in dosearch. The front-door graph is
+
+```{r frontdoor}
+frontdoor <- "
+  X -> Z
+  Z -> Y
+  X <-> Y
+"
+causal_effect(y = "Y", x = "X", G = frontdoor)
+```
+
+and the result is the front-door formula
+$$`r causal_effect(y = "Y", x = "X", G = frontdoor)`.$$
+The same graph can be written on one line as `"X -> Z; Z -> Y; X <-> Y"`.
+A line with a single vertex name adds a vertex without edges. The vertices
+are ordered by their first appearance, and the order of the vertices breaks
+the ties of the topological order that the algorithms use, so a line with a
+single name can also be used to fix the position of a vertex. Character
+strings need no other packages, and they are the most convenient way to
+give small graphs.
+
+## caugi graphs
+
+The caugi package [@caugi] provides graph classes for causal inference with
+native directed and bidirected edges. A caugi DAG or ADMG can be given to
+every function of the package that takes a graph. A directed edge and a
+bidirected edge can connect the same pair of vertices in an ADMG, in which
+case the graph has to be created with `simple = FALSE`.
+
+```{r caugi, eval = has_caugi}
+cg <- caugi::caugi(
+  from = c("X", "Z", "X"),
+  edge = c("-->", "-->", "<->"),
+  to = c("Z", "Y", "Y"),
+  class = "ADMG",
+  simple = FALSE
+)
+causal_effect(y = "Y", x = "X", G = cg)
+```
+
+## igraph graphs
+
+Graphs in the igraph syntax of earlier versions of the package are still
+accepted: a bidirected edge is a pair of reciprocal directed edges with
+the edge attribute `description = "U"`.
+
+```{r igraph, eval = has_igraph}
+g <- igraph::graph_from_literal(
+  X -+ Z, Z -+ Y, X -+ Y, Y -+ X,
+  simplify = FALSE
+)
+g <- igraph::set_edge_attr(g, "description", index = 3:4, value = "U")
+causal_effect(y = "Y", x = "X", G = g)
+```
+
+## Selection diagrams
+
+The transportability functions `generalize()`, `transport()` and
+`meta_transport()` take selection diagrams, causal diagrams with additional
+selection variables that point to the variables whose mechanisms differ
+between the domains, and `recover()` takes a causal diagram with a
+selection variable whose parents affect the selection. In igraph graphs,
+selection variables are marked by the vertex attribute
+`description = "S"`. For character strings and caugi graphs, they are
+named by the new argument `selection`, which can also list several names
+separated by commas, as the arguments `transportability` and
+`selection_bias` of dosearch:
+
+```{r selection}
+d <- "X -> Z; Z -> Y; S -> Z"
+transport(y = "Y", x = "X", D = d, selection = "S")
+recover(y = "Y", x = "X", G = "X -> Y; X -> S", selection = "S")
+```
+
+The transport formula is
+$$`r transport(y = "Y", x = "X", D = d, selection = "S")`,$$
+where the asterisk denotes the distribution of the target domain.
+
+## Derivation steps
+
+With `steps = TRUE`, the functions return the derivation steps of the
+algorithms. The graphs in the steps now have the form of the input graph,
+so a character string gives character strings:
+
+```{r steps}
+res <- causal_effect(y = "Y", x = "X", G = frontdoor, steps = TRUE)
+res$steps$call$line
+cat(res$steps$branch[[1]]$call$G)
+```
+
+# Graph computations without dependencies {#sec:backends}
+
+Earlier versions of causaleffect required igraph. 
+In version 1.4.0, both igraph and caugi are available interfaces along with base R.
+Every input graph is converted into an internal
+representation in base R, a list that holds the names of the vertices, the
+directed and bidirected edges and the role of each vertex (an observed
+variable or a selection variable). All the code that operates on graphs is
+collected in a single file of the package, and the algorithms use only the
+functions of that file.
+
+The computations whose cost grows with the size of the graph are delegated
+to a backend: caugi if it is installed, otherwise
+base R, and finally igraph if installed. caugi computes the ancestors, descendants, connected vertices,
+c-components (districts) and latent projections and tests m-separation. igraph computes the
+ancestors, descendants, connected vertices, c-components and the
+topological order. The base R implementation uses adjacency lists for the
+reachability queries, the moralization criterion of @lauritzen90, applied to
+the graph in which each bidirected edge between ancestors is replaced by a
+latent parent of its endpoints [@richardson03], for m-separation, the
+removal of the latent vertices one at a time for latent projections
+[@verma93], and the algorithm of @kahn62 for topological orders. Simple
+queries such as the parents of a vertex are read from the internal
+representation for every backend.
+
+The option `causaleffect.backend` selects the backend explicitly:
+
+```{r backend}
+options(causaleffect.backend = "base")
+causal_effect(y = "Y", x = "X", G = frontdoor)
+options(causaleffect.backend = "auto")
+```
+
+The results do not depend on the backend. The topological order of base R
+breaks ties in the same way as `igraph::topo_sort()`, the c-components are
+ordered by the same rule for every backend, and no result depends on the
+order of the edges. We have checked that the expressions, the derivation
+steps, the transport formulas and the Verma constraints are identical for
+every backend and every form of the input graph on hundreds of random
+graphs, and identical to those of the version that preceded the change.
+The only exception is the numbering of the latent variables in the
+right-hand sides of the Verma constraints, which follows the order of the
+bidirected edges in the input.
+
+# Expressions of the ID algorithm {#sec:trajectories}
+
+@lodato26b analyze the trajectories of the ID algorithm, the sequences of
+lines that its recursive calls execute. The outer summation of an
+expression is fixed at line 4 or at the line that ends the recursion, and
+every other summation is created along the tail of the recursion, in which
+line 7 rebuilds a distribution as a product of factors and line 2 then sums
+out the vertices that are not ancestors of the outcome. Version 1.4.0 forms
+the factors of lines 6 and 7 accordingly.
+
+First, the factor of a vertex $V_i$ of a c-component conditions only on
+the other vertices of its c-component among the vertices up to $V_i$ and on
+the parents of these vertices, by Lemma 1 of @tian03, instead of on all the
+preceding vertices. For the chain $v_1 \to v_2 \to v_3$, the effect of
+$v_2$ on $v_3$ is now
+
+```{r chain}
+causal_effect(y = "v3", x = "v2", G = "v1 -> v2; v2 -> v3")
+```
+
+whereas earlier versions gave $P(v_3 \mid v_1, v_2)$. Both are correct, but
+the minimal conditioning sets keep the vertices that line 3 adds to the
+intervention out of the terms that do not depend on them, and they
+require positivity of fewer variables.
+
+Second, after a summation, the factors of the next line 6 or 7 are formed
+by truncating the product of the earlier factors, as in Lemma 4 of
+@tian03, with the trivial summations carried out, instead of dividing sums
+of the whole product. A factor is a quotient with a summation in its
+denominator only when the round is entangled, that is, when a summed
+vertex precedes the last but one vertex of the round in the topological
+order. @lodato26b show that a test of ancestry in the original graph tells
+whether a topological order that avoids the entanglement exists. The new
+argument `order_strategy` of `causal_effect()` uses this test:
+`"simplify"`, the default, changes the topological order of igraph, when
+possible, so that no round is entangled, `"igraph"` keeps the order of
+earlier versions, and `"user"` takes the order from the argument `order`.
+
+```{r order}
+e <- "a -> c; c -> y; a -> x; x -> b; b -> y; a <-> y; x <-> c; x <-> y"
+user_order <- causal_effect(
+  y = "y", x = c("a", "x", "c"), G = e,
+  order_strategy = "user", order = c("a", "x", "c", "b", "y")
+)
+default_order <- causal_effect(y = "y", x = c("a", "x", "c"), G = e)
+```
+
+In the order $a < x < c < b < y$, the summation over $x$ precedes $c$ and
+the expression `user_order` is the quotient
+$$`r user_order`,$$
+whereas the default strategy places $c$ before $x$ and `default_order` is
+$$`r default_order`.$$
+
+Third, with `simplify = TRUE`, a quotient whose denominator is a summed
+product of terms of its numerator is simplified by removing the summations
+of the denominator one at a time and replaying the removals in the
+numerator [@lodato26b, Theorem 4.1]. A quotient whose denominator loses
+all its summations disappears. With the order above,
+
+```{r replay}
+replayed <- causal_effect(
+  y = "y", x = c("a", "x", "c"), G = e, simplify = TRUE,
+  order_strategy = "user", order = c("a", "x", "c", "b", "y")
+)
+```
+
+gives
+$$`r replayed`.$$
+
+# Simplification of summations {#sec:simplification}
+
+The simplification procedure of @tikka17b removes a summation from an
+expression by combining terms into a joint distribution with tests of
+d-separation, and it searches for the conditioning sets of the combined
+terms over the subsets of the preceding variables. The search can be slow
+for large graphs. @lodato26a modify the procedure in two ways: only the
+terms that contain the summed variable are combined, and every term is
+written with a minimal conditioning set. Each step then needs a fixed number
+of separation tests, and the variables to insert are known in advance. The
+procedure is sound, and for minimal terms it is complete for each
+elimination with respect to joins and insertions. It removes summations
+that the earlier procedure leaves in place.
+
+Version 1.4.0 implements this summation simplifier, which is used when
+`simplify = TRUE`. A summation over terms that form a chain-rule
+factorization of one joint distribution is also removed. The procedure of
+@tikka17b remains available with `options(causaleffect.simplify = "tk")`.
+In the following conditional effect, the new procedure removes the
+summation that the earlier one keeps:
+
+```{r simplification}
+g <- "X -> Z; X -> W; Z -> Y; Z -> W; Y -> W; Z <-> W"
+causal_effect(y = "Y", x = "X", z = "W", G = g)
+causal_effect(y = "Y", x = "X", z = "W", G = g, simplify = TRUE)
+options(causaleffect.simplify = "tk")
+causal_effect(y = "Y", x = "X", z = "W", G = g, simplify = TRUE)
+options(causaleffect.simplify = "sums")
+```
+
+The identified expression
+$$`r causal_effect(y = "Y", x = "X", z = "W", G = g)`$$
+simplifies to $P(Y \mid X, W)$, whereas the earlier procedure gives
+$\sum_{Z} P(Y \mid X, Z, W) P(Z \mid X, W)$ in version 1.4.0 and
+$P(W \mid X, Y) P(Y \mid X) / P(W \mid X)$ in version 1.3.17.
+
+# Performance {#sec:performance}
+
+Several changes make version 1.4.0 faster than version 1.3.17. The
+summation simplifier replaces the search over subsets by a fixed number of
+separation tests. The c-components of a graph are not recomputed when they
+are known from the previous step of the recursion, which saves about a third
+of the c-component computations of the identification and transportability
+algorithms. The internal graph representation avoids the creation of
+igraph objects for every subgraph, and the c-components of igraph graphs
+are found from their reciprocal edges instead of a dense adjacency matrix,
+which made `transport()` about twice as fast already before the change of
+the graph representation.
+
+Table \ref{tab:timing} compares the total time of `causal_effect()` on 180
+random queries, 60 on random ADMGs of 6, 8 and 10 vertices each, with one
+or two outcomes, one or two intervened variables and, in 48 of the queries,
+a conditioning variable. Of the queries, 128 are identifiable. Version
+1.3.17 is the last version that used igraph only. Version 1.4.0 was run
+with each of its three backends, with the graphs given as character strings
+for the base R backend and as igraph and caugi graphs for the other two.
+Each configuration ran in a fresh R session, and each query was identified
+once without and once with simplification, after an untimed run of the
+first query. The times were measured on a Windows computer with an AMD
+processor, R 4.6.1, igraph 2.3.3 and caugi 1.4.0.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+\hline
+ & Vertices & 1.3.17 & 1.4.0, base R & 1.4.0, igraph & 1.4.0, caugi \\
+\hline
+Identification & 6 & 2.47 & 0.34 & 0.77 & 0.52 \\
+ & 8 & 2.64 & 0.36 & 0.63 & 0.62 \\
+ & 10 & 2.64 & 0.34 & 0.86 & 0.62 \\
+With simplification & 6 & 4.80 & 0.38 & 0.83 & 0.81 \\
+ & 8 & 12.57 & 0.58 & 0.92 & 0.79 \\
+ & 10 & 33.32 & 0.69 & 1.02 & 1.03 \\
+\hline
+\end{tabular}
+\caption{Total time in seconds of \texttt{causal\_effect()} on 60 random
+queries for each number of vertices, without and with simplification.}
+\label{tab:timing}
+\end{table}
+
+Identification is seven to eight times faster in version 1.4.0 with the
+base R backend, and three to five times faster with the igraph and caugi
+backends. With simplification, the time of version 1.3.17 grows quickly with
+the size of the graph: on graphs of 10 vertices, version 1.4.0 is 48 times
+faster with the base R backend and more than 30 times faster with the other
+two. The slowest single query took 12.3 seconds in version 1.3.17, against
+at most 0.14 seconds in version 1.4.0. Both versions identify the same 128
+effects, and the three backends give identical expressions for every query.
+The simplified expressions of version 1.4.0 are also simpler: they contain
+28 summations, 13 quotients and 279 terms, against 33 summations, 20
+quotients and 301 terms in version 1.3.17.
+
+For graphs of this size, the base R backend is the fastest, and the igraph
+and caugi backends take 1.4 to 2.5 times as long. The
+caugi backend is somewhat faster than the igraph backend without
+simplification, and the two are about equally fast with it. The recursion
+creates a new subgraph at most of its steps, and the igraph and caugi
+backends first convert each subgraph into an object of their library, which
+costs more than the queries themselves for graphs of a few vertices. Graph
+libraries are expected to pay off for larger graphs, and the backend can be
+selected with the option `causaleffect.backend`.
+
+The study can be repeated with the script `new-features-timing.R`, which is
+installed with the package. It generates the same queries, runs each
+configuration and writes the table:
+
+```{r timing-script, eval = FALSE}
+system.file("scripts", "new-features-timing.R", package = "causaleffect")
+```
+
+# Other changes
+
+* `exclusion_restrictions()` and `independence_restrictions()` list the
+  exclusion and independence restrictions that a causal diagram implies for
+  the potential responses of its variables.
+* Expressions have fewer parentheses: a summation is written in parentheses
+  only when a factor that follows it contains one of its summation
+  variables. With `primes = TRUE`, more than three primes are written as a
+  number in parentheses.
+* The transportability, surrogate outcome and selection bias algorithms
+  write the factors of a c-component with the minimal conditioning sets, and
+  the experimental terms of transport formulas use the smallest experiments.
+* The exported functions check their arguments and give informative errors.
+* Several errors of simplification and pruning that could give incorrect
+  expressions are fixed; see the NEWS file.

@@ -1,3 +1,12 @@
+#' C-components of a graph
+#'
+#' Returns the c-components (districts) of the graph `G`, that is, the sets of
+#' vertices connected by bidirected paths. Each component is sorted according
+#' to `topo`, and the components are ordered so that those containing
+#' vertices that come later in `topo` come first. For `igraph` inputs, a
+#' bidirected edge is a pair of reciprocal edges.
+#'
+#' @noRd
 c_components <- function(G, topo) {
   if (caugi::is_caugi(G)) {
     cc <- lapply(caugi::districts(G), function(x) x %ts% topo)
@@ -7,27 +16,45 @@ c_components <- function(G, topo) {
     rank <- vapply(cc, function(x) sum(which(topo %in% x)), numeric(1))
     return(cc[order(rank, decreasing = TRUE)])
   }
-  A <- as.matrix(igraph::as_adjacency_matrix(G))
+  # A bidirected edge is a pair of reciprocal edges, so the c-components are
+  # the components of the reciprocal edges.
   v <- igraph::vertex_attr(G, "name")
-  indices <- which(A >= 1 & t(A) >= 1, arr.ind = TRUE)
-  bidirected <- NULL
-  e <- igraph::E(G)
-  if (nrow(indices) > 0) {
-    bidirected <- unlist(apply(indices, 1, function(x) e[v[x[1]] %->% v[x[2]]]))
-  }
-  G.bidirected <- igraph::subgraph_from_edges(
-    G,
-    bidirected,
-    delete.vertices = FALSE
-  )
-  subgraphs <- igraph::decompose(G.bidirected)
-  cc <- lapply(subgraphs, function(x) {
-    v.sub <- igraph::vertex_attr(x, "name")
-    return(v.sub %ts% topo)
-  })
-  cc.rank <- order(
-    sapply(cc, function(x) sum(which(topo %in% x))),
+  cc <- edge_components(G, igraph::which_mutual(G), v)
+  cc <- lapply(cc, function(x) x %ts% topo)
+  cc_rank <- order(
+    vapply(cc, function(x) sum(which(topo %in% x)), numeric(1)),
     decreasing = TRUE
   )
-  return(cc[cc.rank])
+  cc[cc_rank]
+}
+
+#' Components of a set of edges
+#'
+#' Returns the vertex names of the weak components of the `igraph` graph `G`
+#' restricted to the edges selected by the logical vector `keep`, one
+#' character vector per component in the order of `igraph::components()`,
+#' which is the order of `igraph::decompose()`. Every vertex is kept.
+#'
+#' @noRd
+edge_components <- function(G, keep, v) {
+  kept <- igraph::delete_edges(G, which(!keep))
+  membership <- igraph::components(kept)$membership
+  unname(split(v, membership))
+}
+
+#' C-components that are known without computing them
+#'
+#' Returns the c-components of the subgraph induced by `rest` when they are
+#' known: a single vertex is a c-component, and so is `rest` when it equals
+#' `y` and `y_district` tells that `y` is a single c-component of the graph
+#' it induces. Returns NULL otherwise. Used by the identification and
+#' transportability algorithms at their line 4, where `rest` is the set of
+#' vertices that are not intervened on.
+#'
+#' @noRd
+known_components <- function(rest, y, y_district, topo) {
+  if (length(rest) == 1 || (y_district && setequal(rest, y))) {
+    return(list(rest %ts% topo))
+  }
+  NULL
 }

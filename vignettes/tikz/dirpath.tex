@@ -1,0 +1,12 @@
+% a directed path
+\begin{tikzpicture}[dag]
+  \node[obs, label=right:$W$] (W) at (3.70, 0.88) {};
+  \node[obs, label=left:$X$] (X) at (0.00, 0.88) {};
+  \node[obs, label=below:$Y$] (Y) at (1.82, 0.00) {};
+  \node[obs, label=above:$Z_1$] (Z1) at (1.25, 1.58) {};
+  \node[obs, label=above:$Z_2$] (Z2) at (2.52, 1.58) {};
+  \draw[->] (Z1) -- (Z2);
+  \draw[->] (X) -- (Z1);
+  \draw[->] (Z2) -- (W);
+  \draw[->] (W) -- (Y);
+\end{tikzpicture}

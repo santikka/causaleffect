@@ -1,16 +1,16 @@
 #' Simplify
 #'
-#' This function algebraically simplifies probabilistic expressions given by the ID algorithm from \link{causal.effect}. It always attempts to perform maximal simplification, meaning that as many variables of the set are removed as possible. If the simplification in terms of the entire set cannot be completed, the intermediate result with as many variables simplified as possible should be returned.
+#' This function algebraically simplifies probabilistic expressions given by the ID algorithm from \link{causal_effect}. It always attempts to perform maximal simplification, meaning that as many variables of the set are removed as possible. If the simplification in terms of the entire set cannot be completed, the intermediate result with as many variables simplified as possible should be returned.
 #'
-#' Run \link{causal.effect} with the graph information first, then use the output of \link{causal.effect} as the \code{P} in \link{parse.expression}. Use the output from \link{parse.expression} as the \code{P} in \code{simplify}.
+#' Run \link{causal_effect} with the graph information first, then use the output of \link{causal_effect} as the \code{P} in \link{parse_expression}. Use the output from \link{parse_expression} as the \code{P} in \code{simplify}.
 #'
 #' For further information, see Tikka & Karvanen (2017) "Simplifying Probabilistic Expressions in Causal Inference" Algorithm 1.
 #'
 #' @param P probability object created with \link{probability()}. The probabilistic expression that will be simplified.
-#' @param topo igraph list object created with \code{igraph::topo_sort} and \code{igraph::vertex_attr}. The topological ordering of the vertices in graph G.
-#' @param G.unobs object created with \link{unobserved.graph(G)}. Separate graph that turns bidirected edges into explicit nodes for unobserved confounders.
-#' @param G  object created with \code{igraph::graph_from_literal()}. Main graph G. Includes bidirected edges.
-#' @param G.obs object created with \link{observed.graph(G)}. Separate graph that does not contain bidirected edges (only contains the directed edges with observed nodes).
+#' @param topo The topological order of the vertices of `G`, from \code{topological_order(G)}.
+#' @param G_unobs object created with \link{unobserved_graph(G)}. Separate graph that turns bidirected edges into explicit nodes for unobserved confounders.
+#' @param G The internal graph of the causal diagram (see graph.R). Includes bidirected edges.
+#' @param G_obs object created with \link{observed_graph(G)}. Separate graph that does not contain bidirected edges (only contains the directed edges with observed nodes).
 #' @return \code{simplify()} will return the simplified atomic expression in a list structure. For example (from example below):
 #'  \preformatted{
 #'  $var: character(0)
@@ -40,11 +40,11 @@
 #'  $attr(,"class"): [1] "probability"}
 #'
 #'
-#' This long list structure can be converted into a string formatted in LaTeX syntax by the \code{get.expression} function. For example:
+#' This long list structure can be converted into a string formatted in LaTeX syntax by the \code{get_expression} function. For example:
 #'
 #'
-#' \preformatted{string_expression <- simplify(P, topo, G.unobs, G, G.obs)
-#' get.expression(string_expression)
+#' \preformatted{string_expression <- simplify(P, topo, G_unobs, G, G_obs)
+#' get_expression(string_expression)
 #'
 #' The resulting string should look like (from example below): "\\sum_{w}P(y|w,x)P(w)"}
 #'
@@ -53,39 +53,36 @@
 #' @author Haley Hummel,
 #' Psychology PhD student at Oregon State University
 #'
-#' @seealso \code{\link{causal.effect}}, \code{\link{parse.expression}}, \code{\link{get.expression}}, \code{\link{probability}}
+#' @seealso \code{\link{causal_effect}}, \code{\link{parse_expression}}, \code{\link{get_expression}}, \code{\link{probability}}
 #'
 #'
 #' @examples
 #' \dontrun{
-#' # defining graph information for G_1 using igraph
-#' G_1 <- graph_from_literal(x -+ y, z -+ x, z -+ y , x -+ z, z -+ x, simplify = FALSE)
-#' G_1 <- set_edge_attr(graph = G_1, name = "description", index = c(4,5), value = "U")
+#' # defining the internal graph G_1 (see graph.R) and its topological order
+#' input_1 <- prepare_causal_graph("x -> y; z -> x; z -> y; x <-> z")
+#' G_1 <- input_1$graph
+#' topo_1 <- input_1$topo
 #'
-#' # defining observed nodes of graph G_1 using igraph
-#' G_1.obs <- observed.graph(G_1)
+#' # the observed part of G_1, without its bidirected edges
+#' G_1_obs <- observed_graph(G_1)
 #'
-#' # defining unobserved nodes of graph G_1 using igraph
-#' G_1.unobs <- unobserved.graph(G_1)
+#' # separation is tested in G_1 itself, with its bidirected edges
+#' G_1_unobs <- G_1
 #'
-#' # defining topological sort of graph G_1 using igraph
-#' topo_1 <- igraph::topo_sort(G_1.obs)
-#' topo_1 <- igraph::vertex_attr(G_1, "name")[topo_1]
-#'
-#' # run causal.effect. simp = TRUE vs. simp = FALSE matters — as a simplification
-#' # procedure is applied to the resulting probability object if simp = TRUE.
+#' # run causal_effect. simplify = TRUE vs. simplify = FALSE matters — as a simplification
+#' # procedure is applied to the resulting probability object if simplify = TRUE.
 #' # d-separation and the rules of do-calculus are applied repeatedly to simplify
-#' # the expression. The procedure is NOT applied if simp = FALSE.
-#' causal.effect("y", "x", G = G_1, expr = FALSE, simp = TRUE)
+#' # the expression. The procedure is NOT applied if simplify = FALSE.
+#' causal_effect("y", "x", G = G_1, expr = FALSE, simplify = TRUE)
 #'
-#' # causal.effect generates a probability structure, which can then be applied to be the
-#' # input of the function parse.expression.
-#' parse.expression(causal_effect_output, topo_1, G_1.unobs, G_1, G_1.obs)
+#' # causal_effect generates a probability structure, which can then be applied to be the
+#' # input of the function parse_expression.
+#' parse_expression(causal_effect_output, topo_1, G_1_unobs, G_1, G_1_obs)
 #'
-#' # parse.expression generates a list structure, which can then be applied to be the
+#' # parse_expression generates a list structure, which can then be applied to be the
 #' # input of the simplify function.
 #' # call simplify function, which will print out the simplified list structure
-#' simplify(parse_expression_output, topo_1, G_1.unobs, G_1, G_1.obs)
+#' simplify(parse_expression_output, topo_1, G_1_unobs, G_1, G_1_obs)
 #' }
 #'
 #' @keywords models manip math utilities
@@ -93,45 +90,55 @@
 #' @concept graph theory
 #' @concept causal inference
 #' @noRd
-simplify <- function(P, topo, G.unobs, G, G.obs) {
-# initialize j to 0
+simplify <- function(P, topo, G_unobs, G, G_obs) {
+  # initialize j to 0
   j <- 0
-# WHILE loop runs until all elements in P['sumset'] are processed
+  # WHILE loop runs until all elements in P['sumset'] are processed
   while (j < length(P$sumset)) {
-# make a copy of original expression P (P.orig) used to go back to original
-# expression if simplification does not work
-    P.orig <- P
-    irl.len <- 0
+    # make a copy of original expression P (P_orig) used to go back to original
+    # expression if simplification does not work
+    P_orig <- P
+    irl_len <- 0
     irrel <- NULL
     terms <- list()
     vars <- sapply(P$children, "[[", "var")
-# initialize all other variables
+    # initialize all other variables
     j <- j + 1
     i <- which(vars == P$sumset[j])
+    # The procedure needs a single term headed by the summed variable.
+    if (length(i) != 1) {
+      next
+    }
     k <- 1
-    R.var <- character()
-    R.var <- character()
-    R.cond <- list()
+    R_var <- character()
+    R_var <- character()
+    R_cond <- list()
     J <- character()
     D <- character()
-# remove irrelevant terms from expression to reduce complexity
+    # remove irrelevant terms from expression to reduce complexity
     if (i > 1) {
-      irrel <- irrelevant(P$children[1:(i-1)], P$sumset[j], P$sumset, G.unobs)
-      irl.len <- length(irrel)
-      if (irl.len > 0) {
-        i <- i - irl.len
-        terms <- P$children[irrel]
+      irrel <- irrelevant(P$children[1:(i-1)], P$sumset[j], P$sumset, G_unobs)
+      irl_len <- length(irrel)
+      if (irl_len > 0) {
+        i <- i - irl_len
+        # An irrelevant term does not depend on the summed variable given
+        # its other conditioning variables, so the variable is removed from
+        # its conditioning set as the term leaves the summation.
+        terms <- lapply(P$children[irrel], function(term) {
+          term$cond <- setdiff(term$cond, P$sumset[j])
+          term
+        })
         P$children[irrel] <- NULL
         vars <- vars[-irrel]
       }
     }
-# topological sorting - separate variables into Missing (M) and Observed (O)
+    # topological sorting - separate variables into Missing (M) and Observed (O)
     M <- topo[!(topo %in% vars)]
     O <- topo[(topo %in% vars)]
-# perform join operation (join components of expression to simplify). If successful,
-# update the components accordingly. If fails, break loop & reset expression.
+    # perform join operation (join components of expression to simplify). If successful,
+    # update the components accordingly. If fails, break loop & reset expression.
     while (k <= i) {
-      joint <- join(J, D, P$children[[k]]$var, P$children[[k]]$cond, P$sumset[j], M, O, G.unobs, G, G.obs, topo)
+      joint <- join(J, D, P$children[[k]]$var, P$children[[k]]$cond, P$sumset[j], M, O, G_unobs, G, G_obs, topo)
       if (length(joint[[1]]) <= length(J)) {
         J <- character()
         D <- character()
@@ -141,31 +148,35 @@ simplify <- function(P, topo, G.unobs, G, G.obs) {
         J <- joint[[1]]
         D <- joint[[2]]
         if (length(joint) > 2) {
-          R.var <- union(R.var, joint[[3]])
-          R.cond <- c(R.cond, list(joint[[4]]))
-          M <- setdiff(M, R.var)
+          R_var <- union(R_var, joint[[3]])
+          R_cond <- c(R_cond, list(joint[[4]]))
+          M <- setdiff(M, R_var)
         } else {
           k <- k + 1
         }
       }
     }
-# if simplification possible, factorize expression using intermediate sets and
-# update sumset.Check for further elimination of redundant terms using cancel().
+    # if simplification possible, factorize expression using intermediate sets and
+    # update sumset.Check for further elimination of redundant terms using cancel().
     if (k == i + 1) {
       P <- factorize(J, D, P, topo, i)
       S <- P$sumset[j]
       P$sumset <- P$sumset[-j]
-      if (length(R.var) > 0) {
-        P.cancel <- cancel(P, R.var, R.cond, S)
-        if (identical(P.cancel, P)) P <- P.orig
-        else {
-          P <- P.cancel
+      reverted <- FALSE
+      if (length(R_var) > 0) {
+        P_cancel <- cancel(P, R_var, R_cond, S)
+        if (identical(P_cancel, P)) {
+          # P_orig still contains the irrelevant terms.
+          P <- P_orig
+          reverted <- TRUE
+        } else {
+          P <- P_cancel
           j <- 0
         }
       } else j <- 0
-      if (irl.len > 0) P$children <- c(terms, P$children)
-    } else P <- P.orig
+      if (irl_len > 0 && !reverted) P$children <- c(terms, P$children)
+    } else P <- P_orig
   }
-# return simplified expression, or the original if simplification was not possible.
+  # return simplified expression, or the original if simplification was not possible.
   return(P)
 }

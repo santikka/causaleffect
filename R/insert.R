@@ -10,13 +10,13 @@
 #' @param cond character vector. The set of conditioning variables.
 #' @param S character vector. The current summation variable.
 #' @param O character vector. The set of observed variables.
-#' @param G.unobs igraph object created with \code{igraph::unobserved.graph(G)}. Separate graph that turns bidirected edges into explicit nodes for unobserved confounders.
-#' @param G igraph object created with \code{igraph::graph_from_literal()}. Main graph G. Includes bidirected edges.
-#' @param G.obs igraph object created with \code{igraph::observed.graph(G)}. Separate graph that does not contain bidirected edges (only contains the directed edges with observed nodes).
-#' @param topo igraph list object created with \code{igraph::topo_sort} and \code{igraph::vertex_attr}. The topological ordering of the vertices in graph G.
+#' @param G_unobs The graph in which separation is tested: the internal graph `G` with its bidirected edges (m-separation), see graph.R.
+#' @param G The internal graph of the causal diagram (see graph.R). Includes bidirected edges.
+#' @param G_obs The internal graph `G` without its bidirected edges, from \code{observed_graph(G)}.
+#' @param topo The topological order of the vertices of `G`, from \code{topological_order(G)}.
 #' @return \code{Insert} returns a list with:
-#' \code{J.new}{character vector. An updated set of joint distribution variables.}
-#' \code{D.new}{character vector. An updated set of conditioning variables.}
+#' \code{J_new}{character vector. An updated set of joint distribution variables.}
+#' \code{D_new}{character vector. An updated set of conditioning variables.}
 #' \code{M}{character vector. The inserted variable.}
 #' \code{ds[[i]]}{character vector. The subset from the power set used in the insertion.}
 #' However, if no conditions were met, \code{insert} will return the original \code{J} and \code{D}.
@@ -28,22 +28,19 @@
 #'
 #' @examples
 #' \dontrun{
-#' # defining graph information for G_1 using igraph
-#' G_1 <- graph_from_literal(x -+ y, z -+ x, z -+ y , x -+ z, z -+ x, simplify = FALSE)
-#' G_1 <- set_edge_attr(graph = G_1, name = "description", index = c(4,5), value = "U")
+#' # defining the internal graph G_1 (see graph.R) and its topological order
+#' input_1 <- prepare_causal_graph("x -> y; z -> x; z -> y; x <-> z")
+#' G_1 <- input_1$graph
+#' topo_1 <- input_1$topo
 #'
-#' # defining observed nodes of graph G_1 using igraph
-#' G_1.obs <- observed.graph(G_1)
+#' # the observed part of G_1, without its bidirected edges
+#' G_1_obs <- observed_graph(G_1)
 #'
-#' # defining unobserved nodes of graph G_1 using igraph
-#' G_1.unobs <- unobserved.graph(G_1)
+#' # separation is tested in G_1 itself, with its bidirected edges
+#' G_1_unobs <- G_1
 #'
-#' # defining topological sort of graph G_1 using igraph
-#' topo_1 <- igraph::topo_sort(G_1.obs)
-#' topo_1 <- igraph::vertex_attr(G_1, "name")[topo_1]
-#'
-#' # we can obtain the following from running simplify(P_1, topo_1, G_1.unobs, G_1,
-#' # G_1.obs) with break points (the browser() function). I added print statements
+#' # we can obtain the following from running simplify(P_1, topo_1, G_1_unobs, G_1,
+#' # G_1_obs) with break points (the browser() function). I added print statements
 #' # after step #5 in simplify():
 #' # Step 6 - Inside nested while loop before join operation
 #' # P$children[[k]]$var: y (this represents vari in simplify())
@@ -58,19 +55,19 @@
 #' O_1 <- c("z", "y")
 #'
 #' # we can obtain the following from the graph information:
-#' # G.unobs = G_1.unobs
+#' # G_unobs = G_1_unobs
 #' # G = G_1
-#' # G.obs = G_1.obs
+#' # G_obs = G_1_obs
 #' # topo = topo_1
 #'
 #' # we expect the output from this (representing J, D) to be:
 #' # [1] character(0)
 #' # [2] character(0)
 #'
-#' insert(J_1, D_1, M_1, cond_1, S_1, O_1, G_1.unobs, G_1, G_1.obs, topo_1)
+#' insert(J_1, D_1, M_1, cond_1, S_1, O_1, G_1_unobs, G_1, G_1_obs, topo_1)
 #' }
 #'
-#' @seealso \code{\link{join}}, \code{\link{simplify}}, \code{\link{wrap.dSep}}, \code{\link{powerset}}
+#' @seealso \code{\link{join}}, \code{\link{simplify}}, \code{\link{wrap_dsep}}, \code{\link{powerset}}
 #'
 #' @keywords models manip math utilities
 #' @keywords graphs methods multivariate distribution probability
@@ -80,44 +77,44 @@
 #' @concept causal inference
 #' @concept d-separation
 #' @noRd
-insert <- function(J, D, M, cond, S, O, G.unobs, G, G.obs, topo) {
+insert <- function(J, D, M, cond, S, O, G_unobs, G, G_obs, topo) {
   # Identify which elements of M are in D
-  mis.ind <- which(M %in% D)
+  mis_ind <- which(M %in% D)
   # If no elements of M are in D, return original J and D
-  if (length(mis.ind) == 0) return(list(J, D))
-
+  if (length(mis_ind) == 0) return(list(J, D))
+  
   # Identify the missing variable to be inserted
-  mis <- M[mis.ind]
+  mis <- M[mis_ind]
   M <- mis[length(mis)]
   # If M is in cond, return original J and D
   if (M %in% cond) return(list(J, D))
-
+  
   # Find the first element of J in the topological ordering 'topo'.
-  # Set V.prev to this element
-  # V.pi is set of vertices that are the ancestors of (precede) V.prev.
-  J.min <- min(which(J %in% topo))
-  V.prev <- J[J.min]
-  ind <- which(topo == V.prev)
-  # Get all vertices before V.prev in topological order
-  V.pi <- topo[0:(ind-1)]
-
-  # Compute the power set of V.pi excluding M.
+  # Set V_prev to this element
+  # V_pi is set of vertices that are the ancestors of (precede) V_prev.
+  J_min <- min(which(J %in% topo))
+  V_prev <- J[J_min]
+  ind <- which(topo == V_prev)
+  # Get all vertices before V_prev in topological order
+  V_pi <- topo[0:(ind-1)]
+  
+  # Compute the power set of V_pi excluding M.
   # n is the numbere of subsets in the power set.
-  ds <- powerset(setdiff(V.pi, M))
+  ds <- powerset(setdiff(V_pi, M))
   n <- length(ds)
   # Create the candidate set add
   for (i in 1:n) {
     add <- union(ds[[i]], M)
     # Compute the set A
-    a.set <- union(setdiff(add, D), setdiff(D, add))
-
+    a_set <- union(setdiff(add, D), setdiff(D, add))
+    
     # Check the d-separation criteria
-    if (wrap.dSep(G.unobs, J, a.set, setdiff(D, a.set)) &&
-        wrap.dSep(G.unobs, M, S, setdiff(ds[[i]], S))) {
-      # Update J.new and D.new
-      J.new <- union(J, M)
-      D.new <- ds[[i]]
-      return(list(J.new, D.new, M, ds[[i]]))
+    if (wrap_dsep(G_unobs, J, a_set, setdiff(D, a_set)) &&
+        wrap_dsep(G_unobs, M, S, setdiff(ds[[i]], S))) {
+      # Update J_new and D_new
+      J_new <- union(J, M)
+      D_new <- ds[[i]]
+      return(list(J_new, D_new, M, ds[[i]]))
     }
   }
   # If no conditions were met, return original J and D

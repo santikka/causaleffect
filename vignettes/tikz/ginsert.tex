@@ -1,0 +1,12 @@
+% graph for the example on the insertion procedure
+\begin{tikzpicture}[dag]
+  \node[obs, label=above right:$W$] (W) at (2.53, 1.43) {};
+  \node[obs, label=below right:$X$] (X) at (1.84, 0.00) {};
+  \node[obs, label=below left:$Y$] (Y) at (0.00, 0.00) {};
+  \node[obs, label=above left:$Z$] (Z) at (0.73, 1.43) {};
+  \draw[->] (Y) -- (Z);
+  \draw[->] (Y) -- (X);
+  \draw[->] (Z) -- (X);
+  \draw[->] (Z) -- (W);
+  \draw[->] (W) -- (X);
+\end{tikzpicture}

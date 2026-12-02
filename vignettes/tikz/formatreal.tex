@@ -1,0 +1,8 @@
+% unobserved variable U drawn explicitly
+\begin{tikzpicture}[dag]
+  \node[lat, label=above:$U$] (U) at (1.25, 0.68) {};
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Y$] (Y) at (2.55, 0.00) {};
+  \draw[->, dashed] (U) -- (X);
+  \draw[->, dashed] (U) -- (Y);
+\end{tikzpicture}

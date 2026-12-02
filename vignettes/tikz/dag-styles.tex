@@ -1,0 +1,12 @@
+% TikZ styles shared by the causal diagrams of both vignettes.
+% Each figure in this folder is a tikzpicture that uses these styles and is
+% included with \input{tikz/<name>} from the R Markdown sources.
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  % a causal diagram: slightly heavier lines and stealth arrow tips
+  dag/.style = {semithick, >={Stealth[length=2.4mm, width=1.7mm]}},
+  % observed variable: filled dot
+  obs/.style = {circle, fill, inner sep=0pt, minimum size=5.5pt},
+  % unobserved variable: hollow dot
+  lat/.style = {obs, fill=white, draw},
+}

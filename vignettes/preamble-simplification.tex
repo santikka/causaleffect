@@ -1,0 +1,30 @@
+% LaTeX preamble for simplification.Rmd (included via `includes: in_header`).
+% Kept in a separate file so that pandoc does not expand the macros itself.
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{subdepth}
+\usepackage{accents}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\input{tikz/dag-styles}
+
+\newcommand\thickbar[1]{\accentset{\rule{.4em}{.8pt}}{#1}}
+\newcommand\widebar[1]{\accentset{\rule{.8em}{.8pt}}{#1}}
+\newcommand\thickubar[1]{\underaccent{\rule{.45em}{.8pt}}{#1}}
+\newcommand\indep{\protect\mathpalette{\protect\independenT}{\perp}}
+\def\independenT#1#2{\mathrel{\rlap{$#1#2$}\mkern2mu{#1#2}}}
+\newcommand{\+}[1]{\ensuremath{\mathbf{#1}}}
+\newcommand{\lineref}[2]{A\ref{#1}:\ref{#2}}
+
+\newcommand*\Let[2]{\State #1 $\gets$ #2}
+\algnewcommand\algorithmicinput{\textbf{INPUT:}}
+\algnewcommand\INPUT{\item[\algorithmicinput]}
+\algnewcommand\algorithmicoutput{\textbf{OUTPUT:}}
+\algnewcommand\OUTPUT{\item[\algorithmicoutput]}
+
+% Theorem-like environments numbered as in the JMLR original
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}[theorem]{Definition}
+\renewcommand{\qedsymbol}{$\blacksquare$}

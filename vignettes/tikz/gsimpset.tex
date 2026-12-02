@@ -1,0 +1,12 @@
+% graph for the example on simplification sets
+\begin{tikzpicture}[dag]
+  \node[obs, label=above:$W$] (W) at (1.98, 1.41) {};
+  \node[obs, label=below left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=below right:$Y$] (Y) at (3.66, 0.00) {};
+  \node[obs, label=below:$Z$] (Z) at (1.98, 0.00) {};
+  \draw[->] (W) -- (X);
+  \draw[->] (X) -- (Z);
+  \draw[->] (Z) -- (Y);
+  \draw[<->, dashed] (X) to[bend left=40, looseness=1.15] (W);
+  \draw[<->, dashed] (W) to[bend left=38, looseness=1.25] (Y);
+\end{tikzpicture}

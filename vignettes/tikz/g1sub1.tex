@@ -1,0 +1,9 @@
+% subgraph G[An(Z)_G] of the graph in g1.tex
+\begin{tikzpicture}[dag]
+  \node[obs, label=above:$W$] (W) at (1.30, 1.00) {};
+  \node[obs, label=left:$X$] (X) at (0.00, 0.00) {};
+  \node[obs, label=right:$Z$] (Z) at (2.52, 0.00) {};
+  \draw[->] (W) -- (X);
+  \draw[->] (X) -- (Z);
+  \draw[->] (W) -- (Z);
+\end{tikzpicture}

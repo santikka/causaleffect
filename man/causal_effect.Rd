@@ -140,9 +140,10 @@ The vertices of a character string are ordered by their first appearance,
 and a line with a single name adds a vertex without edges or fixes its
 position. The order of the vertices breaks the ties of the topological
 order. The topological order is selected by \code{order_strategy}. The graph
-computations use caugi, igraph or base R, whichever is available first; see
-the section Graph computations in \link{causaleffect-package}. Graphs returned in
-\code{steps} have the form of \code{G}. Input graphs are not modified.
+computations use caugi if it is installed and base R otherwise, unless the
+option \code{causaleffect.backend} selects a backend; see the section Graph
+computations in \link{causaleffect-package}. Graphs returned in \code{steps} have the
+form of \code{G}. Input graphs are not modified.
 }
 \section{Algorithms}{
 

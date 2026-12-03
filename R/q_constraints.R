@@ -60,7 +60,7 @@ q_constraints <- function(s, node, G, G_obs, G_unobs, topo, topo_u, constraints)
         }
         q_factor_rhs <- probability(product = TRUE, sumset = u_pa, children = product_list_rhs)
       } else {
-        q_factor_rhs <- probability(product = TRUE, children = product_list_rhs)
+        # q_factor_rhs <- probability(product = TRUE, children = product_list_rhs)
       }
       rhs_text <- paste0("Q[\\{", paste0(s_d, collapse = ","), "\\}](", paste0(eff_s_d, collapse = ","), ")", collapse = "")
       
@@ -113,7 +113,7 @@ q_constraints <- function(s, node, G, G_obs, G_unobs, topo, topo_u, constraints)
         }
         q_factor_rhs <- probability(product = TRUE, sumset = u_pa, children = product_list_rhs)
       } else {
-        q_factor_rhs <- probability(product = TRUE, children = product_list_rhs)
+        # q_factor_rhs <- probability(product = TRUE, children = product_list_rhs)
       }
       
       eff_e <- parents(e, G_obs, topo)

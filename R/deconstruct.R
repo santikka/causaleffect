@@ -37,10 +37,10 @@ deconstruct <- function(P, P_context, topo) {
         P_temp$den <- deconstruct(P$den, probability(), topo)
         return(P_temp)
       }
-      if (P_context$sum) {
-        P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
-        return(P_context)
-      }
+      # if (P_context$sum) {
+      #   P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
+      #   return(P_context)
+      # }
     } else {
       if (P_context$fraction) {
         P_context$num <- deconstruct(P, P_context$num, topo)
@@ -71,10 +71,10 @@ deconstruct <- function(P, P_context, topo) {
         }
         return(P_context)
       }
-      if (P_context$sum) {
-        P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
-        return(P_context)
-      }
+      # if (P_context$sum) {
+      #   P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
+      #   return(P_context)
+      # }
     } else {
       if (P_context$fraction) {
         P_context$num <- deconstruct(P, P_context$num, topo)
@@ -94,22 +94,22 @@ deconstruct <- function(P, P_context, topo) {
   }
   
   # Sum in a context
-  if (P$sum) {
-    if (P_context$fraction) {
-      P_context$num <- deconstruct(P, P_context$num, topo)
-      return(P_context)
-    }
-    if (P_context$product || P_context$sum) {
-      P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
-      return(P_context)
-    }
-    P_context$sum <- TRUE
-    P_context$sumset <- P$sumset
-    for (i in seq_along(P$children)) {
-      P_context <- deconstruct(P$children[[i]], P_context, topo)
-    }
-    return(P_context)
-  }
+  # if (P$sum) {
+  #   if (P_context$fraction) {
+  #     P_context$num <- deconstruct(P, P_context$num, topo)
+  #     return(P_context)
+  #   }
+  #   if (P_context$product || P_context$sum) {
+  #     P_context$children[[length(P_context$children)+1]] <- deconstruct(P, probability(), topo)
+  #     return(P_context)
+  #   }
+  #   P_context$sum <- TRUE
+  #   P_context$sumset <- P$sumset
+  #   for (i in seq_along(P$children)) {
+  #     P_context <- deconstruct(P$children[[i]], P_context, topo)
+  #   }
+  #   return(P_context)
+  # }
   
   # Atomic expression in a context
   if (P_context$fraction) {
@@ -143,17 +143,17 @@ deconstruct <- function(P, P_context, topo) {
     return(P_context)
   }
   
-  if (P_context$sum) {
-    init <- length(P_context$children)
-    P_temp <- probability(product = TRUE, children = list(), sumset = P$sumset)
-    n <- length(P$var)
-    for (i in n:1) {
-      P_temp$children[[n-i+1]] <- probability(var = P$var[i], cond = union(P$cond, P$var[-(i:n)]) %ts% topo,
-                                              domain = P$domain, do = P$do)
-    }
-    P_context$children[[init + 1]] <- P_temp
-    return(P_context)
-  }
+  # if (P_context$sum) {
+  #   init <- length(P_context$children)
+  #   P_temp <- probability(product = TRUE, children = list(), sumset = P$sumset)
+  #   n <- length(P$var)
+  #   for (i in n:1) {
+  #     P_temp$children[[n-i+1]] <- probability(var = P$var[i], cond = union(P$cond, P$var[-(i:n)]) %ts% topo,
+  #                                             domain = P$domain, do = P$do)
+  #   }
+  #   P_context$children[[init + 1]] <- P_temp
+  #   return(P_context)
+  # }
   
   # Atomic expression with multiple variables
   n <- length(P$var)

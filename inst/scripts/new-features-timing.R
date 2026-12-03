@@ -29,17 +29,14 @@
 # copy of its sources given with --old-source, and reused on later runs. It
 # calls igraph::subgraph_from_edges(), which older versions of igraph, such as
 # 1.6.0, lack. With such a version, the script adds a compatibility function
-# to the sources of 1.3.17 before installing them, as was done for the
-# published table, which was measured with igraph 1.6.0.
+# to the sources of 1.3.17 before installing them.
 #
 # The queries depend only on the seed, as the script fixes the random number
 # generators. The times depend on the computer, but their ratios should be
-# close to those of the vignette. By default, the first query is identified
-# once before the timing, so that one-time costs such as loading code are not
-# counted. The published table was measured without this warm-up, and its
-# total for 1.3.17 on 6 vertices includes about half a second spent in the
-# first query; use --no-warmup to repeat that procedure exactly. Run the
-# script with --help for its options.
+# close to those of the vignette. The first query is identified once before
+# the timing, as for the published table, so that one-time costs such as
+# loading code are not counted; --no-warmup turns this off. Run the script
+# with --help for its options.
 
 # Settings ---------------------------------------------------------------------
 
@@ -90,19 +87,21 @@ configs <- data.frame(
 sizes <- c(6, 8, 10)
 queries_per_size <- 60
 
-# Published totals of Table "tab:timing" (R 4.3.3, igraph 1.6.0).
+# Published totals of Table "tab:timing", measured on Windows with an AMD
+# processor, R 4.6.1, igraph 2.3.3 and caugi 1.4.0.
+published_setup <- "R 4.6.1, igraph 2.3.3, caugi 1.4.0, Windows"
 published <- matrix(
   c(
-    1.26, 0.16, 0.26,
-    0.95, 0.12, 0.32,
-    0.91, 0.13, 0.23,
-    1.60, 0.21, 0.30,
-    4.31, 0.17, 0.38,
-    10.94, 0.20, 0.31
+    2.47, 0.34, 0.77, 0.52,
+    2.64, 0.36, 0.63, 0.62,
+    2.64, 0.34, 0.86, 0.62,
+    4.80, 0.38, 0.83, 0.81,
+    12.57, 0.58, 0.92, 0.79,
+    33.32, 0.69, 1.02, 1.03
   ),
-  ncol = 3,
+  ncol = 4,
   byrow = TRUE,
-  dimnames = list(NULL, c("old", "base", "igraph"))
+  dimnames = list(NULL, c("old", "base", "igraph", "caugi"))
 )
 
 # Options ----------------------------------------------------------------------
@@ -634,7 +633,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
   }
   common <- intersect(colnames(published), ids)
   if (length(common) > 0L) {
-    add("Published values (vignette; R 4.3.3, igraph 1.6.0):")
+    add("Published values (vignette; ", published_setup, "):")
     add("")
     pub <- published[, common, drop = FALSE]
     out <- c(out, utils::capture.output(print(
@@ -646,7 +645,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
   if (length(ran) == 0L) {
     return(out)
   }
-  
+
   add("Queries")
   first <- results[[ran[1]]]
   identified <- first$expr_id != "" & !is_error(first$expr_id)
@@ -657,7 +656,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
             collapse = ", "))
   add("  with a conditioning variable: ", sum(first$conditional))
   add("")
-  
+
   add("Checks")
   errors <- vapply(
     results[ran],
@@ -682,7 +681,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
         if (all(same_expr)) "yes" else "NO")
   }
   add("")
-  
+
   if (all(c("old", "base") %in% ran)) {
     add("Speed of 1.4.0 with base R relative to 1.3.17")
     add("  identification: ",
@@ -696,7 +695,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
               sep = " vertices: ", collapse = ", "))
     add("")
   }
-  
+
   add("Slowest single query with simplification")
   for (id in ran) {
     res <- results[[id]]
@@ -706,7 +705,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
                 res$vertices[k]))
   }
   add("")
-  
+
   add("Simplified expressions of the ", sum(identified), " identified effects")
   for (id in ran) {
     simp <- results[[id]]$expr_simp[identified]
@@ -720,7 +719,7 @@ summary_lines <- function(results, skipped, queries, opts, sessions) {
     ))
   }
   add("")
-  
+
   add("Session")
   add("  ", R.version.string, ", ", R.version$platform)
   add("  CPU: ", cpu_model())
@@ -754,10 +753,10 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
     ),
     runner
   )
-  
+
   queries <- make_queries(opts$seed)
   message("Generated ", length(queries), " queries with seed ", opts$seed)
-  
+
   # Requirements of each configuration.
   skipped <- list()
   new_version <- installed_version("causaleffect", lib_paths)
@@ -791,7 +790,7 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
       skipped[[id]] <- reason
     }
   }
-  
+
   results <- list()
   sessions <- list()
   for (i in seq_len(nrow(configs))) {
@@ -816,7 +815,7 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
       as.numeric(difftime(Sys.time(), start, units = "secs"))
     ))
   }
-  
+
   ids <- configs$id[configs$id %in% opts$configs]
   labels <- configs$label[match(ids, configs$id)]
   tab <- timing_table(results, ids)

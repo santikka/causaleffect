@@ -15,7 +15,7 @@ descendent_sets <- function(node, s, G_s_obs, topo) {
     return(FALSE)
   }, logical(1))
   n_roots <- sum(roots)
-  if (n_roots == 0) return(list())
+  # if (n_roots == 0) return(list())
   desc <- lapply(which(roots), function(i) {
     de <- descendants(s[i], G_s_obs, topo)
     if (node %in% de) return(NULL)

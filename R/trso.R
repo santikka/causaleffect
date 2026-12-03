@@ -240,23 +240,23 @@ trso <- function(y, x, P, J, domain, D, Z, topo, tree, y_district = FALSE,
         tree$call$id <- nxt$tree$call$id
         return(list(P = nxt$P, tree = tree))
       } else {
-        if (P$product) {
-          P_prod <- parse_joint(P, cc, cond_sets[[cc]], v, topo)
-          nxt <- trso(y, intersect(x, cc), P_prod, J, domain, cc_graph, Z_prime, topo, list(),
-                      y_district = y_district, g_district = TRUE)
-          tree$branch[[1]] <- nxt$tree
-          tree$call$id <- nxt$tree$call$id
-          return(list(P = nxt$P, tree = tree))
-        } else {
-          P_prod <- P
-          P_prod$var <- cc
-          P_prod$cond <- cond_sets[[cc]]
-          nxt <- trso(y, intersect(x, cc), P_prod, J, domain, cc_graph, Z_prime, topo, list(),
-                      y_district = y_district, g_district = TRUE)
-          tree$branch[[1]] <- nxt$tree
-          tree$call$id <- nxt$tree$call$id
-          return(list(P = nxt$P, tree = tree))
-        }
+        # if (P$product) {
+        #   P_prod <- parse_joint(P, cc, cond_sets[[cc]], v, topo)
+        #   nxt <- trso(y, intersect(x, cc), P_prod, J, domain, cc_graph, Z_prime, topo, list(),
+        #               y_district = y_district, g_district = TRUE)
+        #   tree$branch[[1]] <- nxt$tree
+        #   tree$call$id <- nxt$tree$call$id
+        #   return(list(P = nxt$P, tree = tree))
+        # } else {
+        #   P_prod <- P
+        #   P_prod$var <- cc
+        #   P_prod$cond <- cond_sets[[cc]]
+        #   nxt <- trso(y, intersect(x, cc), P_prod, J, domain, cc_graph, Z_prime, topo, list(),
+        #               y_district = y_district, g_district = TRUE)
+        #   tree$branch[[1]] <- nxt$tree
+        #   tree$call$id <- nxt$tree$call$id
+        #   return(list(P = nxt$P, tree = tree))
+        # }
       }
       # line 11
     } else {

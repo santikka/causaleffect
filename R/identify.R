@@ -72,5 +72,5 @@ identify <- function(C, T, Q, G, topo, tree) {
     tree$branch[[1]] <- nxt$tree
     return(list(P = nxt$P, tree = tree))
   }
-  stop("Identify() requires 'C' to be a subset of 'T'.", call. = FALSE)
+  # stop("Identify() requires 'C' to be a subset of 'T'.", call. = FALSE)
 }

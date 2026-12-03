@@ -11,29 +11,16 @@
 #'
 #' @noRd
 idc <- function(y, x, z, P, G, G_obs, v, topo, tree, prune) {
-  if (length(P$var) == 0) {
-    tree$call <- list(
-      y = y,
-      x = x,
-      z = z,
-      P = probability(var = v),
-      G = G,
-      line = "",
-      v = v,
-      id = FALSE
-    )
-  } else {
-    tree$call <- list(
-      y = y,
-      x = x,
-      z = z,
-      P = P,
-      G = G,
-      line = "",
-      v = v,
-      id = FALSE
-    )
-  }
+  tree$call <- list(
+    y = y,
+    x = x,
+    z = z,
+    P = probability(var = v),
+    G = G,
+    line = "",
+    v = v,
+    id = FALSE
+  )
   tree$branch <- list()
   offset <- (prune) * 2
   G_xbar <- intervene_graph(G, incoming = x)

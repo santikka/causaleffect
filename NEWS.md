@@ -12,10 +12,13 @@
   vertices with `description = "S"` remain selection variables.
 * caugi and igraph are no longer required. Graphs are converted into an
   internal representation in base R, and the graph computations use caugi
-  if it is installed, otherwise igraph, and otherwise base R. The option
-  `causaleffect.backend` (`"auto"`, `"caugi"`, `"igraph"` or `"base"`)
-  selects the backend. The results are the same for every backend and every
-  form of the input graph. All the code that operates on graphs is in
+  if it is installed and base R otherwise. The option
+  `causaleffect.backend` (`"auto"`, `"caugi"`, `"base"` or `"igraph"`)
+  selects the backend. The igraph backend is used only when the option
+  selects it, because base R is faster than igraph for the graphs of typical
+  causal models: in the timing study of the vignette, igraph took 1.5 to 2.5
+  times as long as base R. The results are the same for every backend and
+  every form of the input graph. All the code that operates on graphs is in
   R/graph.R.
 * Graphs in the derivation steps returned with `steps = TRUE` have the form
   of the input graph: character strings, `caugi` ADMGs or `igraph` graphs.
@@ -24,6 +27,10 @@
 * New vignette "New features in causaleffect 1.4.0", which describes the
   graph interfaces, the expressions and the simplification procedure of
   this version and its performance.
+* The script `scripts/new-features-timing.R`, installed with the package,
+  repeats the timing study of the vignette for version 1.3.17 and for each
+  backend of this version. Its location is given by
+  `system.file("scripts", "new-features-timing.R", package = "causaleffect")`.
 * The vignettes are now R Markdown documents built with knitr and rmarkdown
   instead of LaTeX documents built with R.rsp. The package suggests knitr and
   rmarkdown in place of R.rsp.
@@ -99,6 +106,11 @@
   is returned instead of an empty string.
 * aux_effect() now signals the error "Not identifiable." instead of
   "Not transportable." for effects that are not identifiable.
+* aux_effect() now returns the same values as causal_effect() for effects
+  that are not identifiable when `stop_on_nonid = FALSE`: with
+  `steps = TRUE`, `P` is an empty `probability` object instead of an empty
+  string, and with `expr = FALSE`, the value is `NULL` instead of an empty
+  `probability` object.
 * The exported functions now check their arguments and give informative
   errors for invalid input:
   * Sets of variables must be character vectors of distinct variable names
@@ -182,6 +194,13 @@
   surrogate_outcome() returning incorrect expressions for graphs that had
   edge attributes (such as "weight") but no 'description' attribute. Graphs
   without edges no longer produce a warning.
+* Fixed generalize(), transport(), meta_transport(), aux_effect() and
+  surrogate_outcome() dropping the factor of the first vertex of a graph when
+  they formed the factors of a c-component from the factorization of an
+  earlier line of the algorithm, which gave incorrect expressions for some
+  graphs. For example, the formula for the effect of v5 on v6 in the graph
+  v1 -> v4, v2 -> v5, v4 -> v6, v5 -> v6, v1 <-> v2, v1 <-> v6, v2 <-> v4
+  lacked the factor P(v1).
 * Fixed verma_constraints() treating observed parents as latent variables in
   the right-hand side expressions of the constraints.
 * Fixed parse_graphml() reversing an edge whose only arrow is at its source

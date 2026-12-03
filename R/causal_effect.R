@@ -37,9 +37,10 @@
 #' and a line with a single name adds a vertex without edges or fixes its
 #' position. The order of the vertices breaks the ties of the topological
 #' order. The topological order is selected by `order_strategy`. The graph
-#' computations use caugi, igraph or base R, whichever is available first; see
-#' the section Graph computations in [causaleffect-package]. Graphs returned in
-#' `steps` have the form of `G`. Input graphs are not modified.
+#' computations use caugi if it is installed and base R otherwise, unless the
+#' option `causaleffect.backend` selects a backend; see the section Graph
+#' computations in [causaleffect-package]. Graphs returned in `steps` have the
+#' form of `G`. Input graphs are not modified.
 #'
 #' @section Algorithms:
 #' If `z` is empty, the effect is identified with the ID algorithm, or with
@@ -279,18 +280,18 @@
 #' }
 #' @export
 causal_effect <- function(
-    y,
-    x,
-    z = NULL,
-    G,
-    expr = TRUE,
-    simplify = FALSE,
-    steps = FALSE,
-    primes = FALSE,
-    prune = FALSE,
-    stop_on_nonid = TRUE,
-    order_strategy = c("simplify", "igraph", "user"),
-    order = NULL
+  y,
+  x,
+  z = NULL,
+  G,
+  expr = TRUE,
+  simplify = FALSE,
+  steps = FALSE,
+  primes = FALSE,
+  prune = FALSE,
+  stop_on_nonid = TRUE,
+  order_strategy = c("simplify", "igraph", "user"),
+  order = NULL
 ) {
   check_variables(y, "y", empty = FALSE)
   check_variables(x, "x", null = TRUE)

@@ -66,8 +66,9 @@ is the list of the nodes of the recursive calls made at that line.
 
 If the effect is not identifiable, an error with the message
 \code{"Not identifiable."} is signalled when \code{stop_on_nonid = TRUE}. Otherwise,
-the expression is an empty string when \code{expr = TRUE} and an empty
-\code{probability} object otherwise, and \code{id} is \code{FALSE}.
+the value is the list above with an empty \code{probability} object as \code{P} and
+\code{id = FALSE} when \code{steps = TRUE}, an empty string when \code{expr = TRUE}, and
+\code{NULL} otherwise, as in \code{\link[=causal_effect]{causal_effect()}}.
 }
 \description{
 Derives an expression for the interventional distribution of \code{y} under the

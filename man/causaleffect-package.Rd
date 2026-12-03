@@ -86,13 +86,14 @@ d <- igraph::set_vertex_attr(d, "description", index = 1, value = "S")
 \section{Graph computations}{
 
 The graphs are converted into an internal representation in base R, and
-the computations on them use the caugi package if it is installed,
-otherwise the igraph package if it is installed, and otherwise base R.
-Neither package is required. The option \code{causaleffect.backend} selects the
-backend explicitly: \code{"auto"} (the default) for the order above, or
-\code{"caugi"}, \code{"igraph"} or \code{"base"}. The results are the same for every
-backend. Graphs in the derivation steps returned with \code{steps = TRUE} have
-the form of the input graph.
+the computations on them use the caugi package if it is installed and base
+R otherwise. Neither caugi nor igraph is required. The option
+\code{causaleffect.backend} selects the backend explicitly: \code{"auto"} (the
+default) for the choice above, or \code{"caugi"}, \code{"base"} or \code{"igraph"}. The
+igraph backend is used only when the option selects it, because base R is
+faster than igraph for the graphs of typical causal models. The results are
+the same for every backend. Graphs in the derivation steps returned with
+\code{steps = TRUE} have the form of the input graph.
 }
 
 \references{

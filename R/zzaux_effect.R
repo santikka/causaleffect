@@ -54,8 +54,9 @@
 #'
 #' If the effect is not identifiable, an error with the message
 #' `"Not identifiable."` is signalled when `stop_on_nonid = TRUE`. Otherwise,
-#' the expression is an empty string when `expr = TRUE` and an empty
-#' `probability` object otherwise, and `id` is `FALSE`.
+#' the value is the list above with an empty `probability` object as `P` and
+#' `id = FALSE` when `steps = TRUE`, an empty string when `expr = TRUE`, and
+#' `NULL` otherwise, as in [causal_effect()].
 #' @references
 #' Bareinboim E., Pearl J. 2012 Causal Inference by Surrogate Experiments:
 #' z-identifiability. *Proceedings of the 28th Conference on Uncertainty in
@@ -111,14 +112,13 @@ aux_effect <- function(y, x, z, G, expr = TRUE, steps = FALSE, primes = FALSE,
     }
     return(res_prob)
   }
-  res_prob <- probability()
-  if (expr) {
-    res_prob <- ""
-  }
   if (steps) {
     return(list(P = res_prob, steps = res$steps, id = FALSE))
   }
-  res_prob
+  if (expr) {
+    return("")
+  }
+  NULL
 }
 
 #' @rdname aux_effect

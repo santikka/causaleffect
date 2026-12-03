@@ -9,10 +9,11 @@
 # The queries whose cost grows with the graph (ancestors, descendants,
 # connected vertices, c-components, separation, latent projection,
 # topological order) are delegated to a backend: caugi if it is installed,
-# otherwise igraph, otherwise base R. The option `causaleffect.backend`
-# ("auto", "caugi", "igraph" or "base") selects a backend explicitly. Every
-# backend gives the same results, and the results never depend on the order
-# of the edges, so the expressions are identical for every backend.
+# otherwise base R. The option `causaleffect.backend` ("auto", "caugi",
+# "base" or "igraph") selects a backend explicitly, and the igraph backend is
+# used only when the option selects it. Every backend gives the same results,
+# and the results never depend on the order of the edges, so the expressions
+# are identical for every backend.
 #
 # All the code of the package that touches the representation of a graph, or
 # calls caugi or igraph, is in this file.
@@ -50,7 +51,10 @@ backend_installed <- function(pkg) {
 #'
 #' Returns the backend for the graph computations: the value of the option
 #' `causaleffect.backend` if it names one, and otherwise ("auto", the
-#' default) the first installed package of caugi and igraph, or "base".
+#' default) "caugi" if caugi is installed and "base" if it is not. The order
+#' of preference is caugi, base R and igraph. As base R is always available,
+#' the igraph backend is used only when the option selects it, because base R
+#' is faster than igraph for the graphs of typical causal models.
 #'
 #' @noRd
 graph_backend <- function() {
@@ -59,15 +63,12 @@ graph_backend <- function() {
   if (!is.character(backend) || length(backend) != 1L || !(backend %in% choices)) {
     stop(
       "Option 'causaleffect.backend' must be one of ",
-      "\"auto\", \"caugi\", \"igraph\" and \"base\".",
+      "\"auto\", \"caugi\", \"base\" and \"igraph\".",
       call. = FALSE
     )
   }
   if (backend == "auto") {
-    if (backend_installed("caugi")) {
-      return("caugi")
-    }
-    return("base")
+    return(if (backend_installed("caugi")) "caugi" else "base")
   }
   if (backend != "base" && !backend_installed(backend)) {
     stop(
@@ -93,13 +94,13 @@ graph_backend <- function() {
 #'
 #' @noRd
 new_graph <- function(
-    nodes,
-    from = character(0),
-    to = character(0),
-    bi_from = character(0),
-    bi_to = character(0),
-    role = NULL,
-    backend = "base"
+  nodes,
+  from = character(0),
+  to = character(0),
+  bi_from = character(0),
+  bi_to = character(0),
+  role = NULL,
+  backend = "base"
 ) {
   if (is.null(role)) {
     role <- rep("", length(nodes))
@@ -126,13 +127,13 @@ new_graph <- function(
 #'
 #' @noRd
 make_graph <- function(
-    nodes,
-    from = character(0),
-    to = character(0),
-    bi_from = character(0),
-    bi_to = character(0),
-    role = NULL,
-    backend = "base"
+  nodes,
+  from = character(0),
+  to = character(0),
+  bi_from = character(0),
+  bi_to = character(0),
+  role = NULL,
+  backend = "base"
 ) {
   keep <- !duplicated(paste(from, to, sep = "\r"))
   i <- match(bi_from, nodes)
@@ -535,8 +536,7 @@ export_graph <- function(G, format) {
     format$type,
     igraph = legacy_graph(G, format$original),
     caugi = caugi_graph(G),
-    string = graph_to_string(G),
-    G
+    string = graph_to_string(G)
   )
 }
 

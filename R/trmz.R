@@ -199,24 +199,24 @@ trmz <- function(y, x, P, J, domain, w_index, D, Z, topo, tree,
         tree$call$id <- nxt$tree$call$id
         return(list(P = nxt$P, W = nxt$W, tree = tree))
       } else {
-        if (P$product) {
-          P_prod <- parse_joint(P, cc, cond_sets[[cc]], v, topo)
-          P_prod <- simplify_expression(P_prod, NULL)
-          nxt <- trmz(y, intersect(x, cc), P_prod, J, domain, w_index, cc_graph, Z, topo, list(),
-                      y_district = y_district, g_district = TRUE)
-          tree$branch[[1]] <- nxt$tree
-          tree$call$id <- nxt$tree$call$id
-          return(list(P = nxt$P, W = nxt$W, tree = tree))
-        } else {
-          P_prod <- P
-          P_prod$var <- cc
-          P_prod$cond <- cond_sets[[cc]]
-          nxt <- trmz(y, intersect(x, cc), P_prod, J, domain, w_index, cc_graph, Z, topo, list(),
-                      y_district = y_district, g_district = TRUE)
-          tree$branch[[1]] <- nxt$tree
-          tree$call$id <- nxt$tree$call$id
-          return(list(P = nxt$P, W = nxt$W, tree = tree))
-        }
+        # if (P$product) {
+        #   P_prod <- parse_joint(P, cc, cond_sets[[cc]], v, topo)
+        #   P_prod <- simplify_expression(P_prod, NULL)
+        #   nxt <- trmz(y, intersect(x, cc), P_prod, J, domain, w_index, cc_graph, Z, topo, list(),
+        #               y_district = y_district, g_district = TRUE)
+        #   tree$branch[[1]] <- nxt$tree
+        #   tree$call$id <- nxt$tree$call$id
+        #   return(list(P = nxt$P, W = nxt$W, tree = tree))
+        # } else {
+        #   P_prod <- P
+        #   P_prod$var <- cc
+        #   P_prod$cond <- cond_sets[[cc]]
+        #   nxt <- trmz(y, intersect(x, cc), P_prod, J, domain, w_index, cc_graph, Z, topo, list(),
+        #               y_district = y_district, g_district = TRUE)
+        #   tree$branch[[1]] <- nxt$tree
+        #   tree$call$id <- nxt$tree$call$id
+        #   return(list(P = nxt$P, W = nxt$W, tree = tree))
+        # }
       }
       
       # line 9

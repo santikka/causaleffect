@@ -1,6 +1,8 @@
 # Graph backends and graph formats for the tests.
 
-# The backends available in this installation, in the order of preference.
+# The backends available in this installation, in the order of preference:
+# caugi, base R and igraph. The first one is the backend that the option
+# causaleffect.backend = "auto" selects.
 test_backends <- function() {
   c(
     if (backend_installed("caugi")) "caugi",

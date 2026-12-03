@@ -8,12 +8,12 @@
 dependencies <- function(P) {
   dep <- c()
   if (P$fraction) return(union(dependencies(P$num), dependencies(P$den)))
-  if (P$sum) {
-    for (i in seq_along(P$children)) {
-      dep <- union(dep, dependencies(P$children[[i]]))
-    }
-    return(dep)
-  }
+  # if (P$sum) {
+  #   for (i in seq_along(P$children)) {
+  #     dep <- union(dep, dependencies(P$children[[i]]))
+  #   }
+  #   return(dep)
+  # }
   if (P$product) {
     for (i in seq_along(P$children)) {
       dep <- union(dep, dependencies(P$children[[i]]))

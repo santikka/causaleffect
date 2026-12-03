@@ -31,14 +31,14 @@ simplify_expression <- function(P_num, P_den) {
       if (length(P$children) == 1) {
         ch <- P$children[[1]]
         return(probability(var = ch$var, cond = ch$cond, sumset = P$sumset,
-                           domain = ch$domain, do = ch$do))
+          domain = ch$domain, do = ch$do))
       }
       if (length(P$children) == 0) {
         return(probability())
       } else return(P)
     } else {
-      return(probability(var = setdiff(P$var, P$sumset), cond = P$cond, sumset = c(),
-                         domain = P$domain, do = P$do))
+      # return(probability(var = setdiff(P$var, P$sumset), cond = P$cond, sumset = c(),
+      #   domain = P$domain, do = P$do))
     }
   } else {
     P_num <- simplify_expression(P_num, NULL)
@@ -49,21 +49,28 @@ simplify_expression <- function(P_num, P_den) {
       P_new$den <- P_den
       return(P_new)
     } else {
+      # A denominator without summations that is no term at all sums to one.
+      if (!P_den$product && !P_den$fraction && length(P_den$var) == 0) {
+        return(P_num)
+      }
+      if (!P_num$product) {
+        return(probability(fraction = TRUE, num = P_num, den = P_den))
+      }
       if (P_num$product) {
         parse_children_num <- sapply(P_num$children, FUN = function(x) (x$product || length(x$sumset) > 0 || x$fraction || x$sum))
-        if (sum(parse_children_num) > 0) {
-          P_new <- probability(fraction = TRUE)
-          P_new$num <- P_num
-          P_new$den <- P_den
-          return(P_new)
-        }
+        # if (sum(parse_children_num) > 0) {
+        #   P_new <- probability(fraction = TRUE)
+        #   P_new$num <- P_num
+        #   P_new$den <- P_den
+        #   return(P_new)
+        # }
         if (P_den$product) {
           parse_children_den <- sapply(P_den$children, FUN = function(x) (x$product || length(x$sumset) > 0 || x$fraction || x$sum))
           if (sum(parse_children_den) > 0) {
-            P_new <- probability(fraction = TRUE)
-            P_new$num <- P_num
-            P_new$den <- P_den
-            return(P_new)
+            # P_new <- probability(fraction = TRUE)
+            # P_new$num <- P_num
+            # P_new$den <- P_den
+            # return(P_new)
           } else {
             last_num <- length(P_num$children)
             last_den <- length(P_den$children)
@@ -73,14 +80,14 @@ simplify_expression <- function(P_num, P_den) {
               last_num <- last_num - 1
               last_den <- last_den - 1
             }
-            if (length(P_den$children) == 1) P_den <- P_den$children[[1]]
+            #if (length(P_den$children) == 1) P_den <- P_den$children[[1]]
             if (length(P_den$children) == 0) {
               return(P_num)
             } else {
-              P_new <- probability(fraction = TRUE)
-              P_new$num <- P_num
-              P_new$den <- P_den
-              return(P_new)
+              # P_new <- probability(fraction = TRUE)
+              # P_new$num <- P_num
+              # P_new$den <- P_den
+              # return(P_new)
             }
           }
         } else {

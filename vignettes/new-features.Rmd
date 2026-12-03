@@ -5,8 +5,8 @@ abstract: |
   Version 1.4.0 of the R package causaleffect accepts causal diagrams as
   character strings in the syntax of the dosearch package and as caugi graphs,
   in addition to igraph graphs, and it no longer depends on either graph
-  package: the graph computations use caugi if it is installed, otherwise
-  igraph, and otherwise base R. The expressions of the identification
+  package: the graph computations use caugi if it is installed and base R
+  otherwise. The expressions of the identification
   algorithms are now derived as described by Lodato, Hiranandani and Iyer in
   "On the trajectories of the ID algorithm", and simplification uses their
   summation simplifier, "A fast and sound algorithm to simplify summations in
@@ -53,8 +53,9 @@ expressions that the identification algorithms return:
   [@caugi], in addition to the igraph graphs [@igraph] of earlier versions
   (Section \ref{sec:graphs}).
 * Neither caugi nor igraph is required. The graph computations use caugi if
-  it is installed, otherwise igraph, and otherwise base R, and the results
-  are the same in every case (Section \ref{sec:backends}).
+  it is installed and base R otherwise, igraph can be selected with an
+  option, and the results are the same in every case
+  (Section \ref{sec:backends}).
 * The expressions of the identification algorithms follow the analysis of
   @lodato26b: the factors of a c-component have minimal conditioning sets,
   and a topological order is chosen that avoids quotients when possible
@@ -173,9 +174,9 @@ cat(res$steps$branch[[1]]$call$G)
 
 # Graph computations without dependencies {#sec:backends}
 
-Earlier versions of causaleffect required igraph. 
-In version 1.4.0, both igraph and caugi are available interfaces along with base R.
-Every input graph is converted into an internal
+Earlier versions of causaleffect required igraph, and the development
+version that preceded 1.4.0 also required caugi. In version 1.4.0, both packages are
+suggested only. Every input graph is converted into an internal
 representation in base R, a list that holds the names of the vertices, the
 directed and bidirected edges and the role of each vertex (an observed
 variable or a selection variable). All the code that operates on graphs is
@@ -183,8 +184,10 @@ collected in a single file of the package, and the algorithms use only the
 functions of that file.
 
 The computations whose cost grows with the size of the graph are delegated
-to a backend: caugi if it is installed, otherwise
-base R, and finally igraph if installed. caugi computes the ancestors, descendants, connected vertices,
+to a backend: caugi if it is installed, and otherwise base R. The igraph
+backend is used only when it is selected, because base R is faster for
+graphs of the size of typical causal models (Section \ref{sec:performance}).
+caugi computes the ancestors, descendants, connected vertices,
 c-components (districts) and latent projections and tests m-separation. igraph computes the
 ancestors, descendants, connected vertices, c-components and the
 topological order. The base R implementation uses adjacency lists for the
@@ -196,7 +199,9 @@ removal of the latent vertices one at a time for latent projections
 queries such as the parents of a vertex are read from the internal
 representation for every backend.
 
-The option `causaleffect.backend` selects the backend explicitly:
+The option `causaleffect.backend` selects the backend explicitly as
+`"caugi"`, `"base"` or `"igraph"`, and its default `"auto"` makes the choice
+described above:
 
 ```{r backend}
 options(causaleffect.backend = "base")
@@ -377,12 +382,13 @@ The simplified expressions of version 1.4.0 are also simpler: they contain
 quotients and 301 terms in version 1.3.17.
 
 For graphs of this size, the base R backend is the fastest, and the igraph
-and caugi backends take 1.4 to 2.5 times as long. The
-caugi backend is somewhat faster than the igraph backend without
-simplification, and the two are about equally fast with it. The recursion
-creates a new subgraph at most of its steps, and the igraph and caugi
-backends first convert each subgraph into an object of their library, which
-costs more than the queries themselves for graphs of a few vertices. Graph
+and caugi backends take 1.4 to 2.5 times as long. The caugi backend is
+somewhat faster than the igraph backend without simplification, and the two
+are about equally fast with it. The recursion creates a new subgraph at most
+of its steps, and the igraph and caugi backends first convert each subgraph
+into an object of their library, which costs more than the queries
+themselves for graphs of a few vertices. For this reason, base R is
+preferred to igraph when the backend is chosen automatically. Graph
 libraries are expected to pay off for larger graphs, and the backend can be
 selected with the option `causaleffect.backend`.
 

@@ -72,13 +72,14 @@
 #'
 #' @section Graph computations:
 #' The graphs are converted into an internal representation in base R, and
-#' the computations on them use the caugi package if it is installed,
-#' otherwise the igraph package if it is installed, and otherwise base R.
-#' Neither package is required. The option `causaleffect.backend` selects the
-#' backend explicitly: `"auto"` (the default) for the order above, or
-#' `"caugi"`, `"igraph"` or `"base"`. The results are the same for every
-#' backend. Graphs in the derivation steps returned with `steps = TRUE` have
-#' the form of the input graph.
+#' the computations on them use the caugi package if it is installed and base
+#' R otherwise. Neither caugi nor igraph is required. The option
+#' `causaleffect.backend` selects the backend explicitly: `"auto"` (the
+#' default) for the choice above, or `"caugi"`, `"base"` or `"igraph"`. The
+#' igraph backend is used only when the option selects it, because base R is
+#' faster than igraph for the graphs of typical causal models. The results are
+#' the same for every backend. Graphs in the derivation steps returned with
+#' `steps = TRUE` have the form of the input graph.
 #'
 #' @references
 #' Bareinboim E., Pearl J. 2012 Causal Inference by Surrogate Experiments:

@@ -117,13 +117,13 @@ test_that("graph conversion validates the legacy confounding convention", {
     "must be directed"
   )
   expect_error(prepare_causal_graph(list()), "must be an igraph")
-  skip_if_not(backend_installed("caugi"), "caugi is not installed.")
-  undirected <- caugi::caugi(from = "x", edge = "---", to = "y", class = "PDAG")
-  expect_error(prepare_causal_graph(undirected), "DAG or ADMG")
   expect_error(causal_effect("missing", "x", G = G), "Set 'y'")
   expect_error(causal_effect("y", "missing", G = G), "Set 'x'")
   expect_error(causal_effect("y", "x", "missing", G = G), "Set 'z'")
   expect_error(causal_effect("y", "y", G = G), "not disjoint")
+  skip_if_not(backend_installed("caugi"), "caugi is not installed.")
+  undirected <- caugi::caugi(from = "x", edge = "---", to = "y", class = "PDAG")
+  expect_error(prepare_causal_graph(undirected), "DAG or ADMG")
 })
 
 test_that("igraph vertex names accept numeric and factor values", {

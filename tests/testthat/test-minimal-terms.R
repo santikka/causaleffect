@@ -1,9 +1,9 @@
 # Terms of identified expressions and transport formulas depend on every
 # variable outside the query that they contain.
 
-# A list representation of an ADMG for the helpers of helper-scm.R.
 skip_if_not_installed("igraph")
 
+# A list representation of an ADMG for the helpers of helper-scm.R.
 admg <- function(nodes, directed, bidirected = character(0)) {
   d <- matrix(directed, nrow = 2)
   b <- matrix(bidirected, nrow = 2)

@@ -1,8 +1,8 @@
 # Tests of exclusion_restrictions() and independence_restrictions().
 
-# The instrumental variable model z -> x -> y with x <-> y.
 skip_if_not_installed("igraph")
 
+# The instrumental variable model z -> x -> y with x <-> y.
 iv_graph <- function() {
   g <- igraph::graph_from_literal(
     z -+ x, x -+ y, x -+ y, y -+ x,
@@ -54,6 +54,7 @@ test_that("independence_restrictions() pairs the c-components", {
 })
 
 test_that("the restrictions accept caugi graphs", {
+  skip_if_not(backend_installed("caugi"), "caugi is not installed.")
   expect_identical(
     exclusion_restrictions(iv_caugi()),
     exclusion_restrictions(iv_graph())

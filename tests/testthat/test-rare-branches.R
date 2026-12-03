@@ -6,9 +6,8 @@ if (!identical(Sys.getenv("NOT_CRAN"), "true")) return()
 # search over random queries and reduced to graphs that still reach the
 # branch. Every identified expression is checked against random structural
 # causal models (helper-scm.R), and the expected expressions guard against
-# unnoticed changes.
-
-skip_if_not_installed("igraph")
+# unnoticed changes. All graphs are character strings, so the tests need
+# neither igraph nor caugi.
 
 # The ADMG of the graph string `G` as a list for the helpers of helper-scm.R.
 as_admg <- function(G) {

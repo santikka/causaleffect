@@ -31,9 +31,7 @@ trso <- function(y, x, P, J, domain, D, Z, topo, tree, y_district = FALSE,
   anc <- ancestors(y, D_obs, topo[[1]])
   anc_s <- lapply(1:d, function(x) ancestors(y, D_s_obs[[x]], topo[[x]]))
   G_export <- D[[domain]]
-  if (length(P$var) == 0 & !P$product & !P$fraction) tree$call <- list(y = y, x = x, P = probability(var = v, domain = domain),
-                                                                       I = J, S = domain-1, G = G_export, line = "", v = v, Z = Z, id = FALSE)
-  else tree$call <- list(y = y, x = x, P = P, I = J, S = domain-1, G = G_export, line = "", v = v, Z = Z, id = FALSE)
+  tree$call <- list(y = y, x = x, P = P, I = J, S = domain-1, G = G_export, line = "", v = v, Z = Z, id = FALSE)
   
   # line 1
   if (length(x) == 0) {

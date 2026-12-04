@@ -2,11 +2,11 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "causaleffect",
-  "description": "Functions for identification and transportation of causal effects. Provides a conditional causal effect identification algorithm (IDC) by Shpitser, I. and Pearl, J. (2006) <http://ftp.cs.ucla.edu/pub/stat_ser/r329-uai.pdf>, an algorithm for transportability from multiple domains with limited experiments by Bareinboim, E. and Pearl, J. (2014) <http://ftp.cs.ucla.edu/pub/stat_ser/r443.pdf>, and a selection bias recovery algorithm by Bareinboim, E. and Tian, J. (2015) <http://ftp.cs.ucla.edu/pub/stat_ser/r445.pdf>. All of the previously mentioned algorithms are based on a causal effect identification algorithm by Tian , J. (2002) <http://ftp.cs.ucla.edu/pub/stat_ser/r309.pdf>.",
+  "description": "Provides identification of (conditional) causal effects via the ID(C) algorithm of Shpitser and Pearl (2006) <https://ftp.cs.ucla.edu/pub/stat_ser/r327.pdf>, <http://ftp.cs.ucla.edu/pub/stat_ser/r329-uai.pdf>. See (Tikka and Karvanen, 2017) <doi:10.18637/jss.v076.i12> for a summary of these algorithms and implementation details. Also supports transportability from multiple domains with limited experiments (Bareinboim and Pearl, 2014) <http://ftp.cs.ucla.edu/pub/stat_ser/r443.pdf>, selection bias recovery (Bareinboim and Tian, 2015) <http://ftp.cs.ucla.edu/pub/stat_ser/r445.pdf>, identification using surrogate outcomes (Tikka and Karvanen, 2018) <doi:10.1016/j.ijar.2019.02.007> and pruning (Tikka and Karvanen, 2018) <https://www.jmlr.org/papers/v18/17-563.html>. All of the previously mentioned algorithms are based on an algorithm by Tian (2002) <http://ftp.cs.ucla.edu/pub/stat_ser/r309.pdf>. ",
   "name": "causaleffect: Deriving Expressions of Joint Interventional Distributions and Transport Formulas in Causal Models",
   "codeRepository": "https://github.com/santikka/causaleffect/",
   "license": "https://spdx.org/licenses/GPL-2.0",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -123,7 +123,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "808.214KB",
+  "fileSize": "862.26KB",
   "citation": [
     {
       "@type": "ScholarlyArticle",

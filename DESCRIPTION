@@ -13,19 +13,19 @@ URL: https://github.com/santikka/causaleffect/
 Description: Provides identification of (conditional) causal effects via the
     ID(C) algorithm of Shpitser and Pearl (2006) 
     <https://ftp.cs.ucla.edu/pub/stat_ser/r327.pdf>,
-    <http://ftp.cs.ucla.edu/pub/stat_ser/r329-uai.pdf>.
+    <https://ftp.cs.ucla.edu/pub/stat_ser/r329-uai.pdf>.
     See (Tikka and Karvanen, 2017) <doi:10.18637/jss.v076.i12> for a summary 
     of these algorithms and implementation details. Also supports
     transportability from multiple domains with limited 
     experiments (Bareinboim and Pearl, 2014) 
-    <http://ftp.cs.ucla.edu/pub/stat_ser/r443.pdf>, 
+    <https://ftp.cs.ucla.edu/pub/stat_ser/r443.pdf>, 
     selection bias recovery (Bareinboim and Tian, 2015) 
-    <http://ftp.cs.ucla.edu/pub/stat_ser/r445.pdf>,
-    identification using surrogate outcomes (Tikka and Karvanen, 2018)
+    <https://ftp.cs.ucla.edu/pub/stat_ser/r445.pdf>,
+    identification using surrogate outcomes (Tikka and Karvanen, 2019)
     <doi:10.1016/j.ijar.2019.02.007> and pruning (Tikka and Karvanen, 2018)
     <https://www.jmlr.org/papers/v18/17-563.html>.
     All of the previously mentioned algorithms are based on an algorithm by
-    Tian (2002) <http://ftp.cs.ucla.edu/pub/stat_ser/r309.pdf>. 
+    Tian (2002) <https://ftp.cs.ucla.edu/pub/stat_ser/r309.pdf>. 
 License: GPL (>= 3)
 Depends: R (>= 4.2)
 Suggests:

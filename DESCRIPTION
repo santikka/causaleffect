@@ -26,7 +26,7 @@ Description: Provides identification of (conditional) causal effects via the
     <https://www.jmlr.org/papers/v18/17-563.html>.
     All of the previously mentioned algorithms are based on an algorithm by
     Tian (2002) <http://ftp.cs.ucla.edu/pub/stat_ser/r309.pdf>. 
-License: GPL (>= 2)
+License: GPL (>= 3)
 Depends: R (>= 4.2)
 Suggests:
     caugi (>= 1.4.0),

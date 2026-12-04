@@ -61,8 +61,7 @@ implemented earlier by Lexin Liu in the **CIBN** software using
 **JavaBayes**, which is a graphical software interface written in
 Java by Fabio Gagliardi Cozman. In addition to causal effect
 identification **CIBN** also provides tools for creating and editing
-graphical models. **CIBN** is freely available from
-<http://web.cs.iastate.edu/~jtian/Software/CIBN.htm>. **DAGitty**
+graphical models. **DAGitty**
 [@dagitty] provides another free interface for causal inference and causal
 modeling. One of the main features of **DAGitty** is finding sufficient
 adjustment sets for the minimization of bias in causal effect estimation.

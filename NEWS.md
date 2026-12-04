@@ -1,3 +1,7 @@
+# causaleffect 1.4.1
+
+* Fixed a rare bug in `deconstruct()`.
+
 # causaleffect 1.4.0
 
 * Graphs can be given as character strings in the syntax of the dosearch

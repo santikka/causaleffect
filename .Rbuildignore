@@ -1,5 +1,4 @@
 ^.*\.git$
-^README.md$
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^doc$
@@ -8,3 +7,6 @@
 ^\.github$
 ^codemeta\.json$
 ^codecov\.yml$
+^LICENSE\.md$
+^README\.md$
+^README\.Rmd$
